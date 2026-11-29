@@ -12,8 +12,8 @@ It starts from the finished Chapter 8 code and adds four things:
 | What | Where | What it does |
 |---|---|---|
 | The game loop | `Program.cs` | Builds the world, then reads a command, does it, and shows what happened, until you type `quit` |
-| A command parser | `Engine/CommandParser.cs` | Splits a line at the spaces.  The first word is the command, and the rest are its parameters |
-| Two commands | `Engine/Commands.cs` | `look`, `look <item>`, and `go <place>` |
+| A command parser | `Engine/CommandParser.cs` | Splits a line at the spaces, and makes the Command the first word names |
+| Commands | `Engine/Command.cs` | A type for each command:  `look` and `go <place>`, which run themselves, plus `quit`.  `Engine/Commands.cs` still holds `take` and `use` |
 | `WorldBuilder` | `GameMechanics/WorldBuilder.cs` | One static method, `BuildWorld`, that builds every area, item, and creature and hands back the `GameData` |
 
 `GameData` also remembers where the player is now, in `CurrentArea`.

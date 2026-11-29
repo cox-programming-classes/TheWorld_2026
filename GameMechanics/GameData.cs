@@ -102,7 +102,7 @@ public record GameData
 
     // TODO:  Results, Step 3 (Lesson 9, Meeting 2):  Every Get can hand back null, and a null can't say what went wrong.
     // Was the label null?  Was it a real label, for a thing that isn't in the GameData?  Every caller has to
-    // remember to check, and Commands.Go has a ! in it that promises the null never happens.
+    // remember to check, and Go.Execute (in Command.cs) has a ! in it that promises the null never happens.
     //
     // Change all three to return a Result (in Engine/Unions.cs):
     //     public Result<Area> Get(AreaReferenceLabel? label)
@@ -119,7 +119,7 @@ public record GameData
     // Then change Get, and build.  It won't compile, and that's the point:  every error is a caller that used
     // to be allowed to ignore a missing thing, and isn't anymore.  Each caller gets a switch that handles every
     // case of the Result, and the compiler checks that you didn't skip one.
-    // This step fixes Commands.Look and Commands.Go.  Steps 3b and 3c are the rest of the list.
+    // This step fixes Look.Execute and Go.Execute (in Command.cs).  Steps 3b and 3c are the rest of the list.
 
     // Get gets Overloaded too, now that every kind of label is its own Type.  (In Lesson 7 every key was a string, so it couldn't be.)
     // A null label finds nothing, so gameData.Get(tree)?.Examine() works even when tree might be null.

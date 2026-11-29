@@ -4,6 +4,7 @@ using TheWorld.Engine;
 using TheWorld.Display;
 
 using static TheWorld.Rules.DiceRollStrategies;
+using static TheWorld.Display.ConsoleExtensions;
 
 
 // This is the one Random Number Generator for the whole program.  We inject it everywhere a roll happens.
@@ -30,6 +31,7 @@ var player = PlayerBuilder
     .Build();
 
 player.ShowSheet();
+// TODO: List the actual commands in the game, and the player can type "help" to see them.  For now, just show a few of them.
 Console.Info("Commands:  look, look <item>, go <place>, quit, take, take <item>");
 Console.WriteLine();
 Console.WriteLine(gameData.Get(gameData.CurrentArea)?.LookAround() ?? "You are nowhere at all.");
@@ -53,9 +55,7 @@ while (gameState is not GameOver)
 
     var input = CommandParser.Parse(line);
 
-    gameState = gameState.Next(input, gameData, player, rng, out var output);
-    if (output.Length > 0)
-        Console.WriteLine(output);
+    gameState = gameState.Next(input, gameData, player, rng);
 }
 
-Console.WriteLine("Goodbye!");
+Success("Goodbye!");

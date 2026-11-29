@@ -40,6 +40,6 @@ public union Validated<T>(T, ValidationFailure) where T : notnull;
 // Two hints, when you get there:  Result<T> only allows a T that can't be null, so Then has to promise the same
 // thing about T and U.  And if your lambda returns a plain string, C# can't work out what U is (error CS0411).
 // Read that error carefully:  it tells you two ways out.
-// Then rewrite Commands.Go as a chain of Thens, with no switch in it at all.
+// Then rewrite Go.Execute as a chain of Thens, with no switch in it at all.
 // Research:  what you just wrote is called "bind," and a type with a bind like this is called a Monad.
 
