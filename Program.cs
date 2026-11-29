@@ -34,13 +34,16 @@ player.ShowSheet();
 // TODO: List the actual commands in the game, and the player can type "help" to see them.  For now, just show a few of them.
 Console.Info("Commands:  look, look <item>, go <place>, quit, take, take <item>");
 Console.WriteLine();
+
+// TODO:  Results, Step 3b (Lesson 9, Meeting 3):  After Step 3, Get hands back a Result, and the line below
+// won't build:  a Result has no LookAround, and ?. can't skip it.  Two more Gets in GameMechanics/WorldBuilder.cs
+// (the second tree, and the forest) break the same way.  Nothing a player types can make any of these three fail.
+// If one does, somebody wrote the code wrong.  What should each one do?  Fix Program.cs first, then WorldBuilder.cs.
 Console.WriteLine(gameData.Get(gameData.CurrentArea)?.LookAround() ?? "You are nowhere at all.");
 
 // ─────────────────────────────────────────────────────────────────────────
-//  The game loop:  read a command, do it, show what happened.  Again, until the player quits.
-//
-//  TODO:  Research (State Machine):  this loop treats every moment of the game the same way.
-//  In a fight, "go" should mean something else, or nothing at all.
+//  The game loop:  read a command, do it, and let the command show what happened.  Again, until the player quits.
+//  What the player can do right now depends on the GameState (see Engine/GameState.cs).
 // ─────────────────────────────────────────────────────────────────────────
 
 GameState gameState = new Exploration();

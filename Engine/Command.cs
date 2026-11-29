@@ -9,13 +9,20 @@ using static TheWorld.Display.ConsoleExtensions;
 /// Every command is its own record, and every one of them can stand in the place of a Command.  That's
 /// polymorphism:  the game loop holds a Command, and each kind knows what to do when it runs.
 ///
-/// Execute does the command's work and hands back the text to show the player.  None of them print anything:
-/// Program.cs does the printing.  That's Lesson 3's split, between knowing what happened and showing it.
+/// Execute does the command's work, shows the player what happened, and hands back the GameState the game
+/// is in afterward.  (Most commands hand back the one they were given.  Quit hands back GameOver.)
 /// </summary>
 /// <param name="CommandWord">The first word, in lower case, so "GO" and "go" are the same command.  Empty if the player typed nothing.</param>
 /// <param name="Parameters">Every word after the first, exactly as typed.  Empty if there was only one word.</param>
 public abstract record Command(string CommandWord, IReadOnlyList<string> Parameters)
 {
+    // TODO:  Results, Step 6 (Lesson 9, Meeting 4):  Every command shows its own failures, and each one picks its
+    // own color.  Go says "Go where?" with Warn, and UnknownCommand says "I don't know how to..." with Error,
+    // and both are the player's mistake.  GameState.Next gets a GameState back, so it can't tell a command that
+    // worked from one that didn't.  Change Execute to hand back a Result<GameState>:  the new state when the
+    // command worked, and the reason when it didn't.  Then have GameState.Next show each case, in one place.
+    // Which failures are ValidationFailures, and which are ErrorResults?  And does a command that worked still
+    // show its own answer?
     // abstract: you can't make a plain Command, only a real kind like Go, Look, etc.
     public abstract GameState Execute(GameData gameData, GameState gameState);
 

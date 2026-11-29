@@ -9,18 +9,7 @@ namespace TheWorld.Engine;
 /// ported to the same style.
 ///
 /// Every one of them takes the GameData and the command's parameters, and hands back the text to show
-/// the player.  None of them prints anything:  Program.cs does the printing.  That's Lesson 3's split,
-/// between knowing what happened and showing it.
-///
-/// TODO:  Results, Step 6 (Lesson 9):  Every command hands back a string, whether it worked or not.
-/// "Go where?" and "You can't get to cave from here." come back exactly like a successful look, so
-/// GameState can't tell them apart, and neither can Program.cs, which prints whatever string it's handed.
-/// Change each command's Execute (in Command.cs) to return Result&lt;string&gt;.  "Go where?" is a ValidationFailure:
-/// the player typed something incomplete.  Which of the other failures are ValidationFailures, and which are ErrorResults?
-/// "attack" lives in GameState.cs, not in a command, but it's a command too, with failures of its own.
-/// Then decide where each case gets shown:  Console.Warn for a failure, plain text for a success, or whatever
-/// you think fits.  Right now GameState.Next hands Program.cs a plain string.  Should it hand over the Result
-/// instead?  The commands still don't print anything.  That's still Lesson 3's split.
+/// the player.  They don't print anything:  whoever calls them does.
 /// </summary>
 [Obsolete("Go and Look are command types now (see Command.cs).  Take and Use are waiting to be ported.")]
 public static class Commands
@@ -29,9 +18,10 @@ public static class Commands
     // Give Take Look's shape first:  Take opens the Result, and a TakeFrom does the work with a real Area.
     // Then fix what's left with the SMALLEST change that builds.  Touch only the lines the compiler points at.
     // Use is Take again, word for word.  Does it need fixing twice?
-    // Then add "take" to Exploration in GameState.cs, the way "look" is there, and play:  take lantern,
-    // take statue, take banana.  Is every answer right?  If one isn't, find the line that should have caught it,
-    // and work out why the compiler never said a word about it.
+    // Then add "take" to Exploration in GameState.cs.  The parser has no type for "take", so it makes an
+    // UnknownCommand:  put a block above the line that hands UnknownCommand to Execute, and show what Take
+    // hands back.  Then play:  take lantern, take statue, take banana.  Is every answer right?  If one isn't,
+    // find the line that should have caught it, and work out why the compiler never said a word about it.
     public static string Take(GameData gameData, IReadOnlyList<string> parameters)
     {
         var area = gameData.Get(gameData.CurrentArea);
@@ -63,6 +53,14 @@ public static class Commands
     //^^^^^^
     //^^^^^
     //^^^^^
+
+    // TODO:  Results, Step 3d (Lesson 9, Meeting 3, together, at the end):  Use is a copy of Take.  It asks the same
+    // question of the same list, and it can't do anything with the answer.  Don't fix it a second time.
+    // Write it as a command of its own, the way Look and Go are:  a Use record in Command.cs, a "use" line in
+    // CommandParser, and Use added to Exploration's ValidCommands.  Everything it needs from the GameData comes
+    // back as a Result, so every Get gets a switch.  Which items can it use?  What does it say about the rest?
+    // Then delete this Use, and fix the [Obsolete] message above the class.  Take stays here and waits.  It needs
+    // more from Player than there is yet.
     public static string Use(GameData gameData, IReadOnlyList<string> parameters)
     {
         var area = gameData.Get(gameData.CurrentArea);

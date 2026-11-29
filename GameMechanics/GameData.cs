@@ -113,8 +113,8 @@ public record GameData
     // name that's blank.  An ErrorResult means the GAME is broken:  a label points at nothing.  Be ready to
     // defend which one you picked, every time you pick one.
     //
-    // Build before you start, and look at the warnings in GameState.cs:  the compiler has been telling you
-    // about four of these callers for a while.  A warning is easy to scroll past.  An error isn't.
+    // Build before you start, and count the callers of Get.  The compiler has never said a word about any of
+    // them.  A promise it takes on faith is easy to scroll past.  An error isn't.
     //
     // Then change Get, and build.  It won't compile, and that's the point:  every error is a caller that used
     // to be allowed to ignore a missing thing, and isn't anymore.  Each caller gets a switch that handles every

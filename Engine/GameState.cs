@@ -2,25 +2,33 @@ using TheWorld.Engine;
 using TheWorld.GameMechanics;
 using TheWorld.Rules;
 
-namespace TheWorld.Engine;
+using static TheWorld.Display.ConsoleExtensions;
 
-// TODO:  Results, Step 3b (Lesson 9, Meeting 3):  After Step 3, every Get in here hands back a Result, and
-// "attack" is where four of the errors are.  Before Step 3, they were the four warnings.
-// Give each Get a switch, the way Look and Go have one.  Next hands back two things, the next state and the
-// output, so a switch arm here has to make a pair of them.  Chapter 2's tuples can.
-// Do this one after the three errors outside Engine:  the one where Program.cs shows the start of the game, and
-// the two Gets in WorldBuilder.cs.  Nothing a player types can make those three fail.  What should they do?
+namespace TheWorld.Engine;
 
 public abstract record GameState
 {
+    public virtual IReadOnlyList<Type> ValidCommands => [];
     public abstract GameState Next(Command input, GameData gameData, Player player, Random rng);
 }
 
 public record Exploration : GameState
 {
+    public override IReadOnlyList<Type> ValidCommands => 
+    [
+        typeof(Look),
+        typeof(Go),
+        typeof(Quit),
+        typeof(UnknownCommand)
+    ];
+
     public override GameState Next(Command input, GameData gameData, Player player, Random rng)
     {
-        // Look and Go know how to run themselves.  Every other command is still matched by its word, below.
+        if(!ValidCommands.Contains(input.GetType()))
+        {
+            Error($"You can't do that right now.");
+            return this;
+        }
         if (input is Look or Go or Quit or UnknownCommand)
             return input.Execute(gameData, this);
 
@@ -31,6 +39,12 @@ public record Exploration : GameState
 
 public record Combat (CreatureReferenceLabel Enemy, int EnemyHealth) : GameState
 {
+    public override IReadOnlyList<Type> ValidCommands => 
+    [
+        //TODO: typeof(Attack),
+        //TODO: typeof(Run),
+        typeof(UnknownCommand)
+    ];
     public override GameState Next(Command input, GameData gameData, Player player, Random rng)
     {
         // TODO: Combat Commands!
@@ -41,14 +55,27 @@ public record Combat (CreatureReferenceLabel Enemy, int EnemyHealth) : GameState
 
 public record GameOver : GameState
 {
+    public override IReadOnlyList<Type> ValidCommands => 
+    [
+        typeof(UnknownCommand)
+    ];
+
     public override GameState Next(Command input, GameData gameData, Player player, Random rng)
     {
         return this;
     }
 }
 
+
+/// <summary>
+/// TODO: what is this?
+/// </summary>
 public record Rest : GameState
 {
+    public override IReadOnlyList<Type> ValidCommands => 
+    [
+        typeof(UnknownCommand)
+    ];
     public override GameState Next(Command input, GameData gameData, Player player, Random rng)
     {
         /*
@@ -70,8 +97,15 @@ public record Rest : GameState
         return this;
     }
 
+    /// <summary>
+    /// TODO: what is this?
+    /// </summary>
     public record Wake : GameState
     {
+        public override IReadOnlyList<Type> ValidCommands => 
+        [
+            typeof(UnknownCommand)
+        ];
         public override GameState Next(Command input, GameData gameData, Player player, Random rng)
         {
             /*
