@@ -23,6 +23,7 @@ namespace TheWorld.Engine;
 /// you think fits.  Right now GameState.Next hands Program.cs a plain string.  Should it hand over the Result
 /// instead?  The commands still don't print anything.  That's still Lesson 3's split.
 /// </summary>
+Obsolete("Commands are being replaced by the new command system.  See GameState.cs for the new commands.")
 public static class Commands
 {
     /// <summary>

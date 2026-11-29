@@ -7,6 +7,7 @@ namespace TheWorld.Engine;
 /// </summary>
 /// <param name="Command">The first word, in lower case, so "GO" and "go" are the same command.  Empty if the player typed nothing.</param>
 /// <param name="Parameters">Every word after the first, exactly as typed.  Empty if there was only one word.</param>
+[Obsolete("Commands are being replaced by the new command system.  See GameState.cs for the new commands.")]
 public record ParsedInput(string Command, IReadOnlyList<string> Parameters);
 
 /// <summary>
