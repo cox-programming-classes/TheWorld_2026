@@ -22,6 +22,20 @@ WorldBuilder.SaveWorld(gamedata, "gamedata.json");
 
 //Console.WriteLine(JsonSerializer.Serialize(gameData));go 
 
+Validated<string> name = "Kyroki";
+Validated<string> fail = new ValidationFailure("Invalid name", "Name can't be empty");
+
+foreach(var validated in new List<Validated<string>> {name,fail})
+{
+    var result = validated! switch
+    {
+        string s => s,
+        ValidationFailure f => string.Join(",",f.ErrorMessages)
+    }
+    Console.WriteLine(result);
+}
+
+
 // TODO:  The player still isn't in the GameData.  That's the Chapter 8, Part Four exercise, and it isn't done here yet.
 var player = PlayerBuilder
     .FromName("Kyroki")
