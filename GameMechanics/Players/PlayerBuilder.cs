@@ -1,7 +1,7 @@
-using TheWorld.Engine;
 using TheWorld.Rules;
 using static TheWorld.Rules.DiceRollStrategies;
 namespace TheWorld.GameMechanics;
+using TheWorld.Engine;
 
 /// <summary>
 /// Builds a <see cref="Player"/> one part at a time.
@@ -23,7 +23,11 @@ public record PlayerBuilder
     private string _name = "Frank";
     private PlayerLevel _level = PlayerLevel.Level1;
     private HealthPoints _healthPoints = HealthPoints.Create(20);
-    private AbilityScore _abilities = AbilityScore.Create(10, 10, 10, 10, 10, 10)!;
+    private AbilityScore _abilities = AbilityScore.Create(10, 10, 10, 10, 10, 10) switch
+    {
+        AbilityScore a => a,
+        ValidationFailure f => throw new InvalidOperationException(string.Join("  ", f.ErrorMessages)),
+    };
     private Money _wallet = Money.Default;
 
     /// <summary>
@@ -45,14 +49,8 @@ public record PlayerBuilder
     //------------------------------------------------------------------------------------
     
     public PlayerBuilder WithLevel(PlayerLevel level) => this with { _level = level };
-
-    public PlayerBuilder WithHealthPoints(Validated<HealthPoints> hp) =>
-        hp switch
-        {
-            HealthPoints healthpoints => this with { _healthPoints = healthPoints },
-            ValidationFailure failure => this with { ValidationErrors = [...ValidationErrors, .. failure.ErrorMessages ]}
-        };
-    public PlayerBuilder WithAbilities(Validated<AbilityScore> abilities) => this with { _abilities = abilities };
+    public PlayerBuilder WithHealthPoints(HealthPoints hp) => this with { _healthPoints = hp };
+    public PlayerBuilder WithAbilities(AbilityScore abilities) => this with { _abilities = abilities };
     public PlayerBuilder WithWallet(Money wallet) => this with { _wallet = wallet };
     
     /// <summary>
