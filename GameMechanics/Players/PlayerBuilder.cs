@@ -1,3 +1,4 @@
+using TheWorld.Engine;
 using TheWorld.Rules;
 using static TheWorld.Rules.DiceRollStrategies;
 namespace TheWorld.GameMechanics;
@@ -44,8 +45,14 @@ public record PlayerBuilder
     //------------------------------------------------------------------------------------
     
     public PlayerBuilder WithLevel(PlayerLevel level) => this with { _level = level };
-    public PlayerBuilder WithHealthPoints(HealthPoints hp) => this with { _healthPoints = hp };
-    public PlayerBuilder WithAbilities(AbilityScore abilities) => this with { _abilities = abilities };
+
+    public PlayerBuilder WithHealthPoints(Validated<HealthPoints> hp) =>
+        hp switch
+        {
+            HealthPoints healthpoints => this with { _healthPoints = healthPoints },
+            ValidationFailure failure => this with { ValidationErrors = [...ValidationErrors, .. failure.ErrorMessages ]}
+        };
+    public PlayerBuilder WithAbilities(Validated<AbilityScore> abilities) => this with { _abilities = abilities };
     public PlayerBuilder WithWallet(Money wallet) => this with { _wallet = wallet };
     
     /// <summary>
