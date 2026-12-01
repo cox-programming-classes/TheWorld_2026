@@ -54,6 +54,7 @@ public static class Helpers
             //var s when !(new Regex("[a-zA-Z]+")).IsMatch(s) => new ValidationFailure("input must be Alphabet Characters only"),
             _ => input.Trim()
         };
+        
 
     public static Validated<string> ValidateName(string? input)
     {
@@ -61,7 +62,7 @@ public static class Helpers
         var errors = new List<string>();
         if(clean.Length > 15) errors.Add("this name is too long, only 15 alphabetical characters allowed.");
         if(clean.Length == 0) errors.Add("the name needs characters, silly!");
-        if (!Regex.IsMatch(clean, "^[a-zA-Z" + $""))
+        if (!Regex.IsMatch(clean, "^[a-zA-Z]+$"))
         {
             errors.Add("the name must be letters only.");
         }
