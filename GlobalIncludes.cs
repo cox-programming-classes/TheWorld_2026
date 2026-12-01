@@ -7,8 +7,13 @@ global using DiceRollStrategy = System.Func<System.Random, TheWorld.GameMechanic
 global using AreaReferenceLabel = TheWorld.GameMechanics.ReferenceLabel<TheWorld.GameMechanics.Area>;
 global using ItemReferenceLabel = TheWorld.GameMechanics.ReferenceLabel<TheWorld.GameMechanics.Item>;
 global using CreatureReferenceLabel = TheWorld.GameMechanics.ReferenceLabel<TheWorld.GameMechanics.Creature>;
-
+using System.Diagnostics.Tracing;
+using System.Net.Security;
+using TheWorld.Engine;
+using System.Text.RegularExpressions;
+    
 namespace TheWorld;
+
 
 /// <summary>
 /// Small, general-purpose tools that are useful all over the project.
@@ -43,4 +48,49 @@ public static class Helpers
             var s when string.IsNullOrWhiteSpace(s) => fallback,
             _ => input.Trim()
         };
+
+    /// <summary>
+    /// Either get back a valid string or tell me WHY it was invalid
+    /// </summary>
+    /// <param name="input"></param>
+    /// <returns></returns>
+
+    public static Validated<string> ValidateString(string? input) =>
+        input switch
+        {
+            null => new ValidationFailure("input cannot be null"),
+            var s when string.IsNullOrWhiteSpace(s) => new ValidationFailure("input cannot be empty"),
+            _ => input.Trim()
+
+    };
+    
+    public static Validated<string> ValidateName(string? input)
+    {
+        var problems = new List<string>();
+        string name = (input ?? "").Trim();
+        if (string.IsNullOrWhiteSpace(input))
+        {
+            problems.Add("Your name cannot be empty. Please choose a different name.");
+        }
+
+        if (name.Length > 20)
+        {
+            problems.Add("Your name is too long. Please choose a different name.");
+        }
+
+        if (!Regex.IsMatch(name, "^[a-zA-Z'-]+$"))
+        {
+            problems.Add("Your name does not fit into our guidelines for character names (uses only hyphens, upper and lowercase letters, and/or apostrophes). Please choose a different name.");
+        }
+        
+        if (problems.Count == 0)
+        {
+            return name;
+        }
+
+        return new ValidationFailure(problems);
+        
+    }
 }
+
+//notes: made max of 20, character rule as including letters (uppercase and lowercase), apostrophes, and hyphens, and the blank name gets both the "character" message and "blank" message

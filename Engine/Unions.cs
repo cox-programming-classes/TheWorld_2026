@@ -1,4 +1,5 @@
 namespace TheWorld.Engine;
+//when something fails, unions.cs tells us why (better than null...)
 
 
 /// <summary>
@@ -7,24 +8,25 @@ namespace TheWorld.Engine;
 /// <param name="ErrorMessages"></param>
 public record ValidationFailure(params IReadOnlyList<string> ErrorMessages);
     
-/// <summary>
+/// <summary> 
 /// Represents an error result with an error message.
 /// </summary>
 /// <param name="ErrorMessage"></param>
-public record ErrorResult(string ErrorMessage);
+public record ErrorResult(string ErrorMessage); //NOT AN EXCEPTION (no try-catch) - ErrorResult is an actual object
 
 
 /// <summary>
 /// Represents a result that can be either a success, an error, or a validation failure.
 /// </summary>
 /// <typeparam name="T"></typeparam>
-public union Result<T>(T, ErrorResult, ValidationFailure) where T : notnull;
+public union Result<T>(T, ErrorResult, ValidationFailure) where T : notnull; //object must be of one of these union types
+//"where T: notnull" - guarantees that the type can never be null
 
 /// <summary>
 /// Represents the outcome of a validation: either the validated value or a validation failure.
 /// </summary>
 /// <typeparam name="T"></typeparam>
-public union Validated<T>(T, ValidationFailure) where T : notnull;
+public union Validated<T>(T, ValidationFailure) where T : notnull; //<> means it is a type that is aware of a different type (T could be item, area, integer, string)
 
 // TODO:  Results, Step 7 (Lesson 9):  By now you've written this switch over and over:
 //     someResult switch
