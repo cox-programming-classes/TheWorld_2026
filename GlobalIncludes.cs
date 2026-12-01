@@ -46,12 +46,20 @@ public static class Helpers
             _ => input.Trim()
         };
 
-    public static Validated<string> ValidateString(string? input) =>
-        input switch
-        {
-            null => new ValidationFailure("input cannot be null"),
-            var s when string.IsNullOrWhiteSpace(s) => new ValidationFailure("input cannot be empty"),
-            var s when !(new Regex("[a-zA-Z]+")).IsMatch(s) => new ValidationFailure("input must be Alphabet Characters only"),
-            _ => input.Trim()
-        };
+    public static Validated<string> ValidateName(string? input)
+    {
+        string pw = (input ?? "").Trim();
+        List<string> problems = new List<string>();
+
+        if ()
+            problems.Add("A message for this problem.");
+
+        if ()
+            problems.Add("A message for that problem.");
+
+        if (problems.Count == 0)
+            return pw;
+
+        return new ValidationFailure(problems);
+    }
 }
