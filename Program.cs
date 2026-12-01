@@ -30,8 +30,8 @@ foreach(var validated in new List<Validated<string>> {name,fail})
     var result = validated! switch
     {
         string s => s,
-        ValidationFailure f => string.Join(",",f.ErrorMessages)
-    }
+        ValidationFailure f => string.Join(",", f.ErrorMessages)
+    };
     Console.WriteLine(result);
 }
 
@@ -43,6 +43,22 @@ var player = PlayerBuilder
     .WithAbilities(rng, Dice.D20, ClampRoll(strategy: Advantage))
     .WithWallet(Money.Roll(rng, Dice.D100, Default))
     .Build();
+
+// var named = TheWorld.Helpers.ValidateName(" 237238473874623438r");
+//
+// Console.WriteLine(named switch
+// {
+//     string s            => "Good: " + s,
+//     ValidationFailure f => string.Join("  ", f.ErrorMessages),
+// });
+
+
+// Console.WriteLine(AbilityScore.Create(20, 2, 10, 10, 10, 25) switch
+// {
+//     AbilityScore a => a,
+//     ValidationFailure f => throw new InvalidOperationException(string.Join("  ", f.ErrorMessages)),
+//
+// }); 
 
 player.ShowSheet();
 // TODO: List the actual commands in the game, and the player can type "help" to see them.  For now, just show a few of them.

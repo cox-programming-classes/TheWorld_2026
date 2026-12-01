@@ -1,6 +1,6 @@
 using System.Text.Json;
 using TheWorld.GameMechanics.StockEntities;
-
+using TheWorld.Engine;
 namespace TheWorld.GameMechanics;
 
 /// <summary>
@@ -39,7 +39,11 @@ public static class WorldBuilder
         var goblinRecipe = CreatureBuilder
             .FromName("Goblin")
             .WithHealthPoints(HealthPoints.Create(7, Dice.D6 with { Count = 2 }))
-            .WithAbilities(AbilityScore.Create(8, 14, 10, 10, 8, 8)!)
+            .WithAbilities(AbilityScore.Create(8, 14, 10, 10, 8, 8)switch
+            {
+                AbilityScore a => a,
+                ValidationFailure f => throw new InvalidOperationException(string.Join("  ", f.ErrorMessages)),
+            })
             .WithExperienceReward(50);
 
         var forest = AreaBuilder
@@ -57,7 +61,11 @@ public static class WorldBuilder
         var wolf = CreatureBuilder
             .FromName("Wolf")
             .WithHealthPoints(HealthPoints.Create(11, Dice.D8 with { Count = 2, Modifier = 2 }))
-            .WithAbilities(AbilityScore.Create(12, 15, 12, 3, 12, 6)!)
+            .WithAbilities(AbilityScore.Create(12, 15, 12, 3, 12, 6)switch
+            {
+                AbilityScore a => a,
+                ValidationFailure f => throw new InvalidOperationException(string.Join("  ", f.ErrorMessages)),
+            })
             .WithExperienceReward(50)
             .Build(gameData);
 

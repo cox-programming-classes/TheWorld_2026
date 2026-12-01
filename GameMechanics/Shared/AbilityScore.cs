@@ -1,4 +1,6 @@
+
 namespace TheWorld.GameMechanics;
+using TheWorld.Engine;
 
 public record AbilityScore
 {
@@ -54,35 +56,41 @@ public record AbilityScore
     /// Fix each one with a switch that handles both cases.
     /// </summary>
     /// <returns>The scores, or null if any one of them falls outside 3 to 18.</returns>
-    public static AbilityScore? Create(
+    public static Validated<AbilityScore> Create(
         int strength, int dexterity,
         int constitution, int intelligence,
         int wisdom, int charisma)
     {
+
+        var problems = new List<string>();
+        
         if (strength < 3 || strength > 18)
-            return null;
+            problems.Add($"Strength must be between 3 and 18. Strength was {strength}");
 
         if (dexterity < 3 || dexterity > 18)
-            return null;
+            problems.Add($"Dexterity must be between 3 and 18. Dexterity was {dexterity}");
 
         if (constitution < 3 || constitution > 18)
-            return null;
+            problems.Add($"Constitution must be between 3 and 18.  Constitution was {constitution}");
 
         if (intelligence < 3 || intelligence > 18)
-            return null;
+            problems.Add($"Intelligence must be between 3 and 18.  Intelligence was {intelligence}");
 
         if (wisdom < 3 || wisdom > 18)
-            return null;
+            problems.Add($"Wisdom must be between 3 and 18.   Wisdom was {wisdom}");
 
         if (charisma < 3 || charisma > 18)
-            return null;
-        
-        return new AbilityScore(
-            strength,
-            dexterity,
-            constitution,
-            intelligence,
-            wisdom,
-            charisma);
+            problems.Add($"Charisma must be between 3 and 18.  Charisma was {charisma}");
+
+        if (problems.Count == 0)
+            return new AbilityScore(
+                strength,
+                dexterity,
+                constitution,
+                intelligence,
+                wisdom,
+                charisma);
+        else return new ValidationFailure(problems);
+
     }
 }

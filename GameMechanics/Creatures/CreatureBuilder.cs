@@ -1,4 +1,5 @@
 namespace TheWorld.GameMechanics;
+using TheWorld.Engine;
 
 /// <summary>
 /// Builds a <see cref="Creature"/> one part at a time.
@@ -13,7 +14,11 @@ public record CreatureBuilder
     // Default values for every part of a Creature, the same trick PlayerBuilder uses.
     private string _name = "Blob";
     private HealthPoints _healthPoints = HealthPoints.Create(1);
-    private AbilityScore _abilities = AbilityScore.Create(10, 10, 10, 10, 10, 10)!;
+    private AbilityScore _abilities = AbilityScore.Create(10, 10, 10, 10, 10, 10) switch
+    {
+        AbilityScore a => a,
+        ValidationFailure f => throw new InvalidOperationException(string.Join("  ", f.ErrorMessages)),
+    };
     private int _experienceReward = 0;
 
     /// <summary>

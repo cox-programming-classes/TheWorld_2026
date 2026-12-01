@@ -50,8 +50,21 @@ public static class Helpers
     {
         null => new ValidationFailure("input cannot be null"),
         var s when string.IsNullOrWhiteSpace(s) => new ValidationFailure("input cannot be empty"),
-        var s when!(new Regex("[a-zA-Z]+")).IsMatch(s) => new ValidationFailure("input must be Alphanet Characters only")
-        
+        var s when!(new Regex("[a-zA-Z]+")).IsMatch(s) => new ValidationFailure("input must be Alphanet Characters only"),
         _ => input.Trim()
     };
+
+    public static Validated<string> ValidateName(string? input)
+    {
+        if (input == null) return new ValidationFailure("name is missing.");
+        var name = input.Trim();
+        var problems = new List<string>();
+        if(string.IsNullOrWhiteSpace(name)) problems.Add("name can't be empty.");
+        if(name.Length > 10) problems.Add("name is too long.");
+        if(Regex.IsMatch(name, "[^a-zA-Z]")) problems.Add("name can only contain letters.");
+
+        if (problems.Count == 0) return name;
+        else return new ValidationFailure(problems);
+    }
+
 }
