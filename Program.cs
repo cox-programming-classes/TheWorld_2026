@@ -24,13 +24,22 @@ WorldBuilder.SaveWorld(gamedata, "gamedata.json");
 
 // TODO:  The player still isn't in the GameData.  That's the Chapter 8, Part Four exercise, and it isn't done here yet.
 var player = PlayerBuilder
-    .FromName("Kyroki")
-    .WithHealthPoints(rng, Dice.D6 with { Count = 2, Modifier = 1 })
-    .WithAbilities(rng, Dice.D20, ClampRoll(strategy: Advantage))
+    .FromName("                        ")
+    .WithHealthPoints(new ValidationFailure("Health Points cant be negative"))
+    .WithAbilities(AbilityScore.Create(25,25,25,25,25,25))
     .WithWallet(Money.Roll(rng, Dice.D100, Default))
     .Build();
+//var result = TheWorld.Helpers.ValidateName("Mary Jane");
 
-player.ShowSheet();
+//string text = result switch
+//{
+  //  string s            => "Good: " + s,
+    //ValidationFailure f => "Bad: " + string.Join("  ", f.ErrorMessages),
+//};
+
+//Console.WriteLine(text);
+
+//player.ShowSheet();
 // TODO: List the actual commands in the game, and the player can type "help" to see them.  For now, just show a few of them.
 Console.Info("Commands:  look, look <item>, go <place>, quit, take, take <item>");
 Console.WriteLine();

@@ -7,6 +7,9 @@ global using DiceRollStrategy = System.Func<System.Random, TheWorld.GameMechanic
 global using AreaReferenceLabel = TheWorld.GameMechanics.ReferenceLabel<TheWorld.GameMechanics.Area>;
 global using ItemReferenceLabel = TheWorld.GameMechanics.ReferenceLabel<TheWorld.GameMechanics.Item>;
 global using CreatureReferenceLabel = TheWorld.GameMechanics.ReferenceLabel<TheWorld.GameMechanics.Creature>;
+using TheWorld.Engine;
+using TheWorld.GameMechanics;
+using System.Text.RegularExpressions;
 
 namespace TheWorld;
 
@@ -43,4 +46,26 @@ public static class Helpers
             var s when string.IsNullOrWhiteSpace(s) => fallback,
             _ => input.Trim()
         };
+    
+    
+    public static Validated<string> ValidateString(string? input) =>
+        input switch { 
+            null => new ValidationFailure("input cannot be null"), 
+            var s when string.IsNullOrWhiteSpace(s) => new ValidationFailure("input cannot be empty"),
+            _ => input.Trim() 
+        };
+    public static Validated<string> ValidateName(string? input)
+    {
+        string clean = (input ?? "").Trim();
+        var errors = new List<string>();
+        if (clean.Length > 15) errors.Add("this name is too long, only 15 alphabetical characters allowed");
+        if (clean.Length == 0) errors.Add("the name needs characters, silly!");
+        if (!Regex.IsMatch(clean, "^[a-zA-Z]+$"))
+        {
+            errors.Add("the name must be letters only.");
+        }
+        
+        return errors.Count == 0 ? clean : new ValidationFailure(errors);
+    }
+    
 }
