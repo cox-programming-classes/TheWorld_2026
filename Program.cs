@@ -18,14 +18,26 @@ Random rng = new();
 GameData gameData = WorldBuilder.BuildWorld();
 
 // TODO:  The player still isn't in the GameData.  That's the Chapter 8, Part Four exercise, and it isn't done here yet.
-var player = PlayerBuilder
-    .FromName("                ")
-    .WithHealthPoints(new ValidationFailure("Health Points can't be negative."))
-    .WithAbilities(AbilityScore.Create(25, 25, 25, 25, 25, 25))
+var sheet = PlayerBuilder
+    .FromName("Kyroki")
+    .WithHealthPoints(rng, Dice.D6 with { Count = 2, Modifier = 1 })
+    .WithAbilities(rng, Dice.D20, ClampRoll(strategy: Advantage))
     .WithWallet(Money.Roll(rng, Dice.D100, Default))
     .Build();
 
-//player.ShowSheet();
+// A sheet with problems never becomes a Player.  Show every problem, and end the program before the game starts.
+if (sheet is ValidationFailure failure)
+{
+    Console.Warn("This character can't be played:");
+    foreach (var message in failure.ErrorMessages)
+        Console.Warn($"   {message}");
+}
+
+if (sheet is not Player player)
+    return;
+
+player.ShowSheet();
+
 // TODO: List the actual commands in the game, and the player can type "help" to see them.  For now, just show a few of them.
 Console.Info("Commands:  look, look <item>, go <place>, quit, take, take <item>");
 Console.WriteLine();
