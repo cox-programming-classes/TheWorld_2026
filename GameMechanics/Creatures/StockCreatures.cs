@@ -1,3 +1,5 @@
+using TheWorld.GameMechanics.Creatures;
+
 namespace TheWorld.GameMechanics.StockEntities;
 using TheWorld.Engine;
 

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using TheWorld.GameMechanics.Creatures;
 using TheWorld.GameMechanics.StockEntities;
 
 namespace TheWorld.GameMechanics;

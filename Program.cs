@@ -2,7 +2,7 @@ using System.Text.Json;
 using TheWorld.GameMechanics;
 using TheWorld.Engine;
 using TheWorld.Display;
-
+using TheWorld.GameMechanics.Players;
 using static TheWorld.Rules.DiceRollStrategies;
 using static TheWorld.Display.ConsoleExtensions;
 
