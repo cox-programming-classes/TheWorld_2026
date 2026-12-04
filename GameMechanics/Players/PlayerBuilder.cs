@@ -1,8 +1,7 @@
 using TheWorld.Engine;
-using TheWorld.Rules;
 using static TheWorld.Helpers;
 using static TheWorld.Rules.DiceRollStrategies;
-namespace TheWorld.GameMechanics;
+namespace TheWorld.GameMechanics.Players;
 
 /// <summary>
 /// Builds a <see cref="Player"/> one part at a time.
@@ -21,11 +20,11 @@ public record PlayerBuilder
     // necessarily a GOOD way) to guarantee that Build() always makes a valid
     // Character...
     // TODO:  Find a better way!
-    private string _name;
+    private string? _name;
     private PlayerLevel _level = PlayerLevel.Level1;
-    private HealthPoints _healthPoints; // HealthPoints.Create(20);
+    private HealthPoints? _healthPoints; // HealthPoints.Create(20);
 
-    private AbilityScore _abilities; 
+    private AbilityScore? _abilities; 
         /*= AbilityScore.Create(10, 10, 10, 10, 10, 10) switch
     {
         AbilityScore a => a,
@@ -33,7 +32,7 @@ public record PlayerBuilder
     };*/
     private Money _wallet = Money.Default;
 
-    private List<string> ValidationErrors = [];
+    private List<string> _validationErrors = [];
 
     /// <summary>
     /// Does Nothing, except force every caller to start from one of the From... Factory Methods.
@@ -56,7 +55,7 @@ public record PlayerBuilder
 
         if (validatedName is ValidationFailure failure)
         {
-            pb.ValidationErrors.AddRange(failure.ErrorMessages);
+            pb._validationErrors.AddRange(failure.ErrorMessages);
         }
         
         return pb;
@@ -75,13 +74,13 @@ public record PlayerBuilder
         hp switch
         {
             HealthPoints healthPoints => this with { _healthPoints = healthPoints },
-            ValidationFailure failure => this with { ValidationErrors = [.. ValidationErrors, .. failure.ErrorMessages ]}
+            ValidationFailure failure => this with { _validationErrors = [.. _validationErrors, .. failure.ErrorMessages ]}
         };
     public PlayerBuilder WithAbilities(Validated<AbilityScore> abilities) => 
         abilities switch
         {
             AbilityScore abilityScore => this with { _abilities = abilityScore },
-            ValidationFailure failure => this with { ValidationErrors = [.. ValidationErrors, .. failure.ErrorMessages ]}
+            ValidationFailure failure => this with { _validationErrors = [.. _validationErrors, .. failure.ErrorMessages ]}
         };
     
     
@@ -141,9 +140,10 @@ public record PlayerBuilder
     public Validated<Player> Build() =>
         this switch
         {
+            { _name: null } => new ValidationFailure("Start from FromName ()"),
             { _healthPoints: null } => new ValidationFailure("Call WithHealthPoints()"),
             { _abilities: null } => new ValidationFailure("Call WithAbilities()"),
-            { ValidationErrors.Count: > 0 } => new ValidationFailure(ValidationErrors),
+            { _validationErrors.Count: > 0 } => new ValidationFailure(_validationErrors),
             _ => Player.Create(_name, _level, _healthPoints, _abilities, _wallet)
         };
     
