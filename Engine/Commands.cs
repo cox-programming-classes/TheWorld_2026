@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using TheWorld.GameMechanics;
 using TheWorld.GameMechanics.Items;
 
@@ -24,28 +25,44 @@ public static class Commands
     // find the line that should have caught it, and work out why the compiler never said a word about it.
     public static string Take(GameData gameData, IReadOnlyList<string> parameters)
     {
-        var area = gameData.Get(gameData.CurrentArea);
-        if (area is null)
-            return "You are nowhere at all.  (CurrentArea was never set.)";
+        var areaResult = gameData.Get(gameData.CurrentArea);
 
-        if (parameters.Count == 0)
-            return area.LookAround();
-
-        // Item names can have spaces in them, like "health potion", so every parameter is part of the name.
-        var name = string.Join(' ', parameters);
-        var label = area.Items.FirstOrDefault(l => l.Label.Equals(name, StringComparison.OrdinalIgnoreCase));
+        // Using if-statements to handle Result<T> union possibilities.
         
-        var item = gameData.Get(label);
+        if (areaResult is ErrorResult error)
+            return error.ErrorMessage;
 
-        if (item is ICarryable)
-            return $"You take the {item.Name}.";
+        if (areaResult is ValidationFailure validationFailure)
+            return string.Join("\n", validationFailure.ErrorMessages);
 
-        else if (item is null)
-            return $"You don't see any {name} here.";
+        if (areaResult is Area area)
+        {
+            if (parameters.Count == 0)
+                return area.LookAround();
 
-        else
-            return "Nice try, you cant take this item. ";
+            // Item names can have spaces in them, like "health potion", so every parameter is part of the name.
+            var name = string.Join(' ', parameters);
+            var label = area.Items.FirstOrDefault(l => l.Label.Equals(name, StringComparison.OrdinalIgnoreCase));
 
+            var itemResult = gameData.Get(label);
+
+            if (itemResult is ErrorResult errorI)
+                return errorI.ErrorMessage;
+
+            if (itemResult is ValidationFailure validationFailureI)
+                return string.Join("\n", validationFailureI.ErrorMessages);
+
+            if (itemResult is Item item)
+            {
+                if (item is ICarryable)
+                    return $"You take the {item.Name}.";
+                if (item is not ICarryable)
+                    return "Nice try, you cant take this item. ";
+            }
+        }
+        
+        // Code cannot ever get here, but the compiler.
+        throw new UnreachableException("Literally Impossible to get here.");
     }
     //TODO:THIS IS UNFINISHED
     
@@ -61,29 +78,31 @@ public static class Commands
     // back as a Result, so every Get gets a switch.  Which items can it use?  What does it say about the rest?
     // Then delete this Use, and fix the [Obsolete] message above the class.  Take stays here and waits.  It needs
     // more from Player than there is yet.
-    public static string Use(GameData gameData, IReadOnlyList<string> parameters)
+    public static string Look(GameData gameData, IReadOnlyList<string> parameters)
     {
-        var area = gameData.Get(gameData.CurrentArea);
-        if (area is null)
-            return "You are nowhere at all.  (CurrentArea was never set.)";
-
+        var message = gameData.Get(gameData.CurrentArea) switch
+        {
+            ErrorResult error => error.ErrorMessage,
+            ValidationFailure validationFailure => string.Join("\n", validationFailure.ErrorMessages),
+            Area area => Look(gameData, area, parameters) 
+        };
+        
+        return message;
+    }
+    
+    private static string Look(GameData gameData, Area area, IReadOnlyList<string> parameters)
+    {
         if (parameters.Count == 0)
             return area.LookAround();
 
-        // Item names can have spaces in them, like "health potion", so every parameter is part of the name.
         var name = string.Join(' ', parameters);
         var label = area.Items.FirstOrDefault(l => l.Label.Equals(name, StringComparison.OrdinalIgnoreCase));
-        
-        var item = gameData.Get(label);
 
-        if (item is ICarryable)
-            return $"You take the {item.Name}.";
-
-        else if (item is null)
-            return $"You don't see any {name} here.";
-
-        else
-            return "Nice try, you cant take this item. ";
-
+        return gameData.Get(label) switch
+        {
+            ErrorResult error => error.ErrorMessage,
+            ValidationFailure validationFailure => string.Join("\n", validationFailure.ErrorMessages),
+            Item item => item.Description
+        };
     }
 }

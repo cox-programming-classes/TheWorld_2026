@@ -126,27 +126,20 @@ public record GameData
     // Get gets Overloaded too, now that every kind of label is its own Type.  (In Lesson 7 every key was a string, so it couldn't be.)
     // A null label finds nothing, so gameData.Get(tree)?.Examine() works even when tree might be null.
     public Result<Area> Get(AreaReferenceLabel? label) =>
-        label switch
-        {
-            null => new ErrorResult("Label cannot be `null`"),
-            var l when Areas.ContainsKey(l.Id) => Areas[l.Id], // SUCCESS
-            _ => new ValidationFailure($"No Area Found with label {label}")
-        };
+        Find(Areas, label);
 
     public Result<Item> Get(ItemReferenceLabel? label) =>
-        label switch
-        {
-            null => new ErrorResult("Label Cannot Be `null`"),
-            var l when Items.ContainsKey(l.Id) => Items[l.Id], // Success
-            _ => new ValidationFailure($"No Item Found with label {label}")
-        };
+        Find(Items, label);
 
     public Result<Creature> Get(CreatureReferenceLabel? label) =>
+        Find(Creatures, label);
+    
+    private Result<T> Find<T>(Dictionary<Guid, T> map, ReferenceLabel<T>? label) where T: notnull  => 
         label switch
         {
             null => new ErrorResult("Label Cannot Be `null`"),
-            var l when Creatures.ContainsKey(l.Id) => Creatures[l.Id], // SUCCESS!!
-            _ => new ValidationFailure($"No Creature Found with label {label}")
+            var l when map.ContainsKey(l.Id) => map[l.Id], // SUCCESS!!
+            _ => new ValidationFailure($"No {typeof(T).Name} Found with label {label}")
         };
 }
 
