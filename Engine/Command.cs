@@ -1,5 +1,6 @@
 namespace TheWorld.Engine;
 using TheWorld.GameMechanics;
+using TheWorld.GameMechanics.Items;
 using static TheWorld.Display.ConsoleExtensions;
 
 /// <summary>
@@ -84,11 +85,107 @@ public record Look(string CommandWord, IReadOnlyList<string> Parameters) : Comma
             return gameState;
         }
 
-        // TODO:  Look at (Lesson 9, Meeting 2, in class):  "look lantern" should examine the lantern.
-        // Item names can have spaces in them, like "health potion", so every parameter is part of the name.
-        // Find the item in the area's Items by its label, and hand back its Examine().
+        // TODO:  Look at:  "look lantern" should examine the lantern, "look goblin" the goblin, and "look cave" the cave.
+        // Names can have spaces in them, like "health potion", so every parameter is part of the name.
+        // The name could be in the area's Items, its Creatures, or its Neighbors.
         // What should it say when the player asks for something that isn't here?
         Warn("You can't look at things yet.");
+        return gameState;
+    }
+}
+
+/// <summary>
+/// "take lantern" picks up one item in the area you're in.
+///
+/// TODO:  Starter code, written the old way.  It asks its questions with `is null`, from before Get handed
+/// back a Result, so it doesn't build.  Give it the shape Commands.Look has:  a switch expression opens each
+/// Result, and a second method does the work with a real Area.
+/// TODO:  It only says that you took the item.  There's nowhere to put one yet, so the item stays where it is.
+/// </summary>
+public record Take(string CommandWord, IReadOnlyList<string> Parameters) : Command(CommandWord, Parameters)
+{
+    // Item names can have spaces in them, like "health potion", so every parameter is part of the name.
+    public string ItemName => string.Join(' ', Parameters);
+
+    public override GameState Execute(GameData gameData, GameState gameState)
+    {
+        if (Parameters.Count == 0)
+        {
+            Warn("Take what?");
+            return gameState;
+        }
+
+        var area = gameData.Get(gameData.CurrentArea);
+        if (area is null)
+        {
+            Warn("You are nowhere at all.  (CurrentArea was never set.)");
+            return gameState;
+        }
+
+        var label = area.Items.FirstOrDefault(l => l.Label.Equals(ItemName, StringComparison.OrdinalIgnoreCase));
+
+        var item = gameData.Get(label);
+        if (item is null)
+        {
+            Warn($"You don't see any {ItemName} here.");
+            return gameState;
+        }
+
+        if (item is not ICarryable)
+        {
+            Warn($"You can't take the {item.Name}.");
+            return gameState;
+        }
+
+        Info($"You take the {item.Name}.");
+        return gameState;
+    }
+}
+
+/// <summary>
+/// "use lantern" does something with one item in the area you're in.
+///
+/// TODO:  Starter code, written the old way.  It asks its questions with `is null`, from before Get handed
+/// back a Result, so it doesn't build.  Give it the shape Commands.Look has:  a switch expression opens each
+/// Result, and a second method does the work with a real Area.
+/// TODO:  It only says that you used the item.  It never calls the item's own Use.
+/// </summary>
+public record Use(string CommandWord, IReadOnlyList<string> Parameters) : Command(CommandWord, Parameters)
+{
+    // Item names can have spaces in them, like "health potion", so every parameter is part of the name.
+    public string ItemName => string.Join(' ', Parameters);
+
+    public override GameState Execute(GameData gameData, GameState gameState)
+    {
+        if (Parameters.Count == 0)
+        {
+            Warn("Use what?");
+            return gameState;
+        }
+
+        var area = gameData.Get(gameData.CurrentArea);
+        if (area is null)
+        {
+            Warn("You are nowhere at all.  (CurrentArea was never set.)");
+            return gameState;
+        }
+
+        var label = area.Items.FirstOrDefault(l => l.Label.Equals(ItemName, StringComparison.OrdinalIgnoreCase));
+
+        var item = gameData.Get(label);
+        if (item is null)
+        {
+            Warn($"You don't see any {ItemName} here.");
+            return gameState;
+        }
+
+        if (item is not IUsable)
+        {
+            Warn($"You can't use the {item.Name}.");
+            return gameState;
+        }
+
+        Info($"You use the {item.Name}.");
         return gameState;
     }
 }

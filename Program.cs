@@ -39,7 +39,7 @@ if (sheet is not Player player)
 player.ShowSheet();
 
 // TODO: List the actual commands in the game, and the player can type "help" to see them.  For now, just show a few of them.
-Console.Info("Commands:  look, look <item>, go <place>, quit, take, take <item>");
+Console.Info("Commands:  look, look <item>, go <place>, take <item>, use <item>, quit");
 Console.WriteLine();
 
 // TODO:  Results, Step 3b (Lesson 9, Meeting 3):  After Step 3, Get hands back a Result, and the line below

@@ -1,8 +1,9 @@
 namespace TheWorld.GameMechanics.Items;
 
-public interface ICarryable
-{
-    public interface ICarryable { int Weight { get; } }
-    
-    
+/// <summary>
+/// Represents an item that can be carried by a character in the game.
+/// </summary>
+public interface ICarryable 
+{ 
+    int Weight { get; } 
 }
