@@ -24,9 +24,16 @@ public static class Commands
     // find the line that should have caught it, and work out why the compiler never said a word about it.
     public static string Take(GameData gameData, IReadOnlyList<string> parameters)
     {
-        var area = gameData.Get(gameData.CurrentArea);
-        if (area is null)
-            return "You are nowhere at all.  (CurrentArea was never set.)";
+        var areaResult = gameData.Get(gameData.CurrentArea);
+        
+        if (areaResult is ErrorResult error)
+            return error.ErrorMessage;
+
+        if (areaResult is ValidationFailure validationFailure)
+            return string.Join("\n", validationFailure.ErrorMessages);
+
+       if (areaResult is Area area)
+       {
 
         if (parameters.Count == 0)
             return area.LookAround();
@@ -35,18 +42,23 @@ public static class Commands
         var name = string.Join(' ', parameters);
         var label = area.Items.FirstOrDefault(l => l.Label.Equals(name, StringComparison.OrdinalIgnoreCase));
         
-        var item = gameData.Get(label);
+        var itemResult = gameData.Get(label);
 
-        if (item is ICarryable)
-            return $"You take the {item.Name}.";
+        if (itemResult is ErrorResult errorI)
+            return errorI.ErrorMessage;
+        
+        if (itemResult is ValidationFailure validationFailureI)
+            return string.Join("\n", validationFailureI.ErrorMessages);
 
-        else if (item is null)
-            return $"You don't see any {name} here.";
+        if (itemResult is Item item)
+        {
+            if (item is ICarryable)
+                return $"You take the {item.Name}.";
+            if(item is not ICarryable)
+                return "Nice try, you cant take this item. ";
+        }
 
-        else
-            return "Nice try, you cant take this item. ";
-
-    }
+       }
     //TODO:THIS IS UNFINISHED
     
     //^^^^^^^^^^^^^^^
@@ -63,6 +75,12 @@ public static class Commands
     // more from Player than there is yet.
     public static string Use(GameData gameData, IReadOnlyList<string> parameters)
     {
+        var message = gameData.Get(gameData.CurrentArea) switch
+        {
+            ErrorResult error => error.ErrorMessage,
+            ValidationFailure validationFailure =>
+        }
+        
         var area = gameData.Get(gameData.CurrentArea);
         if (area is null)
             return "You are nowhere at all.  (CurrentArea was never set.)";
