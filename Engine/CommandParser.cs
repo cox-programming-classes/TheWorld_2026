@@ -26,6 +26,7 @@ public static class CommandParser
             "look" => new Look(word, parameters),
             "go"   => new Go(word, parameters),
             "quit" => new Quit(word, parameters),
+            "inventory" => new Inventory(word, parameters),
             _      => new UnknownCommand(word, parameters),
         };
     }

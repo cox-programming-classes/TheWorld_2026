@@ -102,6 +102,15 @@ public record Quit(string CommandWord, IReadOnlyList<string> Parameters) : Comma
     }
 }
 
+public record Inventory(string CommandWord, IReadOnlyList<string> Parameters) : Command(CommandWord, Parameters)
+{
+    public override GameState Execute(GameData gameData, GameState gameState)
+    {
+        
+        return gameState;
+    }
+}
+
 /// <summary>
 /// Anything the parser doesn't have a type for yet.  GameState still looks at its CommandWord.
 /// </summary>
@@ -113,3 +122,5 @@ public record UnknownCommand(string CommandWord, IReadOnlyList<string> Parameter
         return gameState;
     }
 }
+
+
