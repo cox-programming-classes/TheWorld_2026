@@ -1,3 +1,6 @@
+using System.ComponentModel.DataAnnotations;
+using System.Diagnostics;
+
 namespace TheWorld.Engine;
 using TheWorld.GameMechanics;
 using TheWorld.GameMechanics.Items;
@@ -26,6 +29,18 @@ public abstract record Command(string CommandWord, IReadOnlyList<string> Paramet
     // show its own answer?
     // abstract: you can't make a plain Command, only a real kind like Go, Look, etc.
     public abstract GameState Execute(GameData gameData, GameState gameState);
+    
+    protected GameState ReturnError(GameState gameState, ErrorResult error)
+    {
+        Error(error.ErrorMessage);
+        return gameState;
+    }
+
+    protected GameState ReturnWarning(GameState gameState, ValidationFailure failure)
+    {
+        Warn(string.Join("\n", failure.ErrorMessages));
+        return gameState;
+    }
 
 }
 
@@ -35,32 +50,28 @@ public abstract record Command(string CommandWord, IReadOnlyList<string> Paramet
 public record Go(string CommandWord, IReadOnlyList<string> Parameters) : Command(CommandWord, Parameters)
 {
     public string Destination => string.Join(' ', Parameters);
-
-    public override GameState Execute(GameData gameData, GameState gameState)
+    
+    public GameState GoFrom(GameData gameData, Area area, GameState gameState)
     {
         if (Parameters.Count == 0)
         {
-            Warn("Go where?");
+            Info(area.LookAround());
             return gameState;
         }
-
-        var area = gameData.Get(gameData.CurrentArea);
-        if (area is null)
-        {
-            Warn("You are nowhere at all.  (CurrentArea was never set.)");
-            return gameState;
-        }
-
-        var neighbor = area.Neighbors.FirstOrDefault(n => n.Label.Equals(Destination, StringComparison.OrdinalIgnoreCase));
-
-        if (neighbor is null || !gameData.TrySetCurrentArea(neighbor))
-        {
-            Warn($"You can't get to {Destination} from here.");
-            return gameState;
-        }
-
-        Info(gameData.Get(neighbor)!.LookAround());
+        Warn("You can't look at things yet.");
         return gameState;
+    }
+
+    public override GameState Execute(GameData gameData, GameState gameState)
+    {
+        var areaResult = gameData.Get(gameData.CurrentArea);
+
+        return areaResult switch
+        {
+            ErrorResult error => ReturnError(gameState, error),
+            ValidationFailure failure => ReturnWarning(gameState, failure),
+            Area area => GoFrom(gameData, area, gameState)
+        };
     }
 }
 
