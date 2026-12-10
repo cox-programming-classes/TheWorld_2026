@@ -48,4 +48,10 @@ public static class StockCreatures
             .WithAbilities(AbilityScore.Create(18, 8, 16, 5, 7, 7)!)
             .WithExperienceReward(450)
             .Build();
+    public static Creature Tholland =>
+        CreatureBuilder.FromName("Tholland")
+            .WithHealthPoints(HealthPoints.Create(20, Dice.D6 with { Count = 5, Modifier = -7 }))
+            .WithAbilities(AbilityScore.Create(7, 18, 15, 2, 3, 18)!)
+            .WithExperienceReward(120)
+            .Build();
 }
