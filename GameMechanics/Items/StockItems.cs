@@ -103,4 +103,22 @@ public static class StockItems
         ItemBuilder.FromName("Wanted Poster")
             .WithDescription("A face you almost recognize.  $500 REWARD, DEAD OR ALIVE.")
             .Build();
+    
+    //winsor project
+
+    public static Item AcidicHandSanitizer =>
+        ItemBuilder.FromName("Acidic Hand Sanitizer")
+            .WithDescription("Acidic hand sanitizer roulette. Is it hand sanitizer? Is it sulfuric acid? Only one way to find out...")
+            .Build();
+
+    public static Item Banana =>
+        ItemBuilder.FromName("Banana")
+            .WithDescription("A yellow, slightly overripe banana. Yummy to eat, but not fun to slip on...")
+            .Build();
+
+    public static Item TripleTSahur =>
+        ItemBuilder.FromName("Tung Tung Tung Sahur")
+            .WithDescription("He's always watching.")
+            .Build();
+    
 }
