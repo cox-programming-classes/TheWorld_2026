@@ -83,6 +83,14 @@ public static class WorldBuilder
             .WithItem(ItemBuilder.FromItem(StockItems.Chest).Build(gameData)!)
             .WithNeighbor(forest!)
             .Build(gameData);
+        
+        var JasonLaboratory = AreaBuilder
+            .FromName("JasonLaboratory")
+            .WithDescription("A very mysterious laboratory with a very mysterious person. Noone knows which Jason it is")
+            .WithItem(ItemBuilder.FromItem(StockItems.Banana).Build(gameData)!)
+            .WithItem(ItemBuilder.FromItem(StockItems.TripleTSahur).Build(gameData)!)
+            .WithItem(ItemBuilder.FromItem(StockItems.AcidicHandSanitizer).Build(gameData)!)
+            .Build(gameData);
 
         
       //  string json = JsonSerializer.Serialize(clearing!);
