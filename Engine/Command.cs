@@ -26,7 +26,18 @@ public abstract record Command(string CommandWord, IReadOnlyList<string> Paramet
     // show its own answer?
     // abstract: you can't make a plain Command, only a real kind like Go, Look, etc.
     public abstract GameState Execute(GameData gameData, GameState gameState);
-
+    
+    protected GameState ReturnError(GameState gameState, ErrorResult error)
+    {
+        Error(error.ErrorMessage);
+        return gameState;
+    }
+    
+    protected GameState ReturnWarn(GameState gameState, ValidationFailure failure)
+    {
+        Warn(string.Join("\n", failure.ErrorMessages));
+        return gameState;
+    }
 }
 
 /// <summary>
@@ -70,27 +81,38 @@ public record Go(string CommandWord, IReadOnlyList<string> Parameters) : Command
 /// </summary>
 public record Look(string CommandWord, IReadOnlyList<string> Parameters) : Command(CommandWord, Parameters)
 {
-    public override GameState Execute(GameData gameData, GameState gameState)
-    {
-        var area = gameData.Get(gameData.CurrentArea);
-        if (area is null)
-        {
-            Warn("You are nowhere at all.  (CurrentArea was never set.)");
-            return gameState;
-        }
 
+    private GameState LookFrom(GameState gameState, Area area, GameDate gameData)
+    {
         if (Parameters.Count == 0)
         {
             Info(area.LookAround());
             return gameState;
         }
-
+            
         // TODO:  Look at:  "look lantern" should examine the lantern, "look goblin" the goblin, and "look cave" the cave.
         // Names can have spaces in them, like "health potion", so every parameter is part of the name.
         // The name could be in the area's Items, its Creatures, or its Neighbors.
         // What should it say when the player asks for something that isn't here?
         Warn("You can't look at things yet.");
         return gameState;
+    }
+    public override GameState Execute(GameData gameData, GameState gameState)
+    
+    {
+        var areaResult = gameData.Get(gameData.CurrentArea);
+        gameState = areaResult switch
+        {
+            ErrorResult error => ReturnError(gameState, error),
+            ValidationFailure failure => ReturnWarn(gameState, failure),
+            Area area => LookFrom(gameState, area, gameData),
+            
+            
+        };
+        
+        
+
+        
     }
 }
 
