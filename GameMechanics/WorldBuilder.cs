@@ -69,6 +69,20 @@ public static class WorldBuilder
             .WithCreature(wolf!)
             .WithNeighbor(forest!)
             .Build(gameData);
+
+        // ---- The clearing:  where the player starts, and a few things to pick up, use, or just look at. ----
+        // StockItems hands back an Item, not a label, so FromItem copies its parts and Build(gameData) files it.
+
+        var clearing = AreaBuilder
+            .FromName("Clearing")
+            .WithDescription("A patch of sunlight at the edge of the forest.  Someone camped here, not long ago.")
+            .WithItem(ItemBuilder.FromItem(StockItems.Statue).Build(gameData)!)
+            .WithItem(ItemBuilder.FromItem(StockItems.Lantern).Build(gameData)!)
+            .WithItem(ItemBuilder.FromItem(StockItems.Locket).Build(gameData)!)
+            .WithItem(ItemBuilder.FromItem(StockItems.HealthPotion).Build(gameData)!)
+            .WithItem(ItemBuilder.FromItem(StockItems.Chest).Build(gameData)!)
+            .WithNeighbor(forest!)
+            .Build(gameData);
         
         //StockCreatures.JobuTupaki's numbers
         var jobuTupaki = CreatureBuilder
@@ -86,21 +100,6 @@ public static class WorldBuilder
             .WithItem(ItemBuilder.FromItem(StockItems.AcidicHandSanitizer).Build(gameData)!)
             .WithCreature(jobuTupaki!)
             .Build(gameData);
-
-        // ---- The clearing:  where the player starts, and a few things to pick up, use, or just look at. ----
-        // StockItems hands back an Item, not a label, so FromItem copies its parts and Build(gameData) files it.
-
-        var clearing = AreaBuilder
-            .FromName("Clearing")
-            .WithDescription("A patch of sunlight at the edge of the forest.  Someone camped here, not long ago.")
-            .WithItem(ItemBuilder.FromItem(StockItems.Statue).Build(gameData)!)
-            .WithItem(ItemBuilder.FromItem(StockItems.Lantern).Build(gameData)!)
-            .WithItem(ItemBuilder.FromItem(StockItems.Locket).Build(gameData)!)
-            .WithItem(ItemBuilder.FromItem(StockItems.HealthPotion).Build(gameData)!)
-            .WithItem(ItemBuilder.FromItem(StockItems.Chest).Build(gameData)!)
-            .WithNeighbor(forest!)
-            .Build(gameData);
-
         
       //  string json = JsonSerializer.Serialize(clearing!);
        // Console.WriteLine(json);
