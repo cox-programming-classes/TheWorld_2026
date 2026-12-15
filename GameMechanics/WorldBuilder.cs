@@ -60,7 +60,7 @@ public static class WorldBuilder
             .WithAbilities(AbilityScore.Create(12, 15, 12, 3, 12, 6)!)
             .WithExperienceReward(50)
             .Build(gameData);
-
+        
         var cave = AreaBuilder
             .FromName("Cave")
             .WithDescription("Damp, and it smells like goblin.")
@@ -68,6 +68,23 @@ public static class WorldBuilder
             .WithCreature(goblinRecipe.Build(gameData)!)
             .WithCreature(wolf!)
             .WithNeighbor(forest!)
+            .Build(gameData);
+        
+        //StockCreatures.JobuTupaki's numbers
+        var jobuTupaki = CreatureBuilder
+            .FromName("JobuTupaki")
+            .WithHealthPoints(HealthPoints.Create(100, Dice.D10 with { Count = 2, Modifier = 5 }))
+            .WithAbilities(AbilityScore.Create(16, 18, 16, 18, 17, 18)!)
+            .WithExperienceReward(10000)
+            .Build(gameData);
+        
+        var jasonLaboratory = AreaBuilder
+            .FromName("JasonLaboratory")
+            .WithDescription("A very mysterious laboratory with a very mysterious person. Noone knows which Jason it is")
+            .WithItem(ItemBuilder.FromItem(StockItems.Banana).Build(gameData)!)
+            .WithItem(ItemBuilder.FromItem(StockItems.TripleTSahur).Build(gameData)!)
+            .WithItem(ItemBuilder.FromItem(StockItems.AcidicHandSanitizer).Build(gameData)!)
+            .WithCreature(jobuTupaki!)
             .Build(gameData);
 
         // ---- The clearing:  where the player starts, and a few things to pick up, use, or just look at. ----
@@ -82,14 +99,6 @@ public static class WorldBuilder
             .WithItem(ItemBuilder.FromItem(StockItems.HealthPotion).Build(gameData)!)
             .WithItem(ItemBuilder.FromItem(StockItems.Chest).Build(gameData)!)
             .WithNeighbor(forest!)
-            .Build(gameData);
-        
-        var JasonLaboratory = AreaBuilder
-            .FromName("JasonLaboratory")
-            .WithDescription("A very mysterious laboratory with a very mysterious person. Noone knows which Jason it is")
-            .WithItem(ItemBuilder.FromItem(StockItems.Banana).Build(gameData)!)
-            .WithItem(ItemBuilder.FromItem(StockItems.TripleTSahur).Build(gameData)!)
-            .WithItem(ItemBuilder.FromItem(StockItems.AcidicHandSanitizer).Build(gameData)!)
             .Build(gameData);
 
         
