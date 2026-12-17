@@ -52,6 +52,24 @@ public static class WorldBuilder
             .WithCreature(goblinRecipe.Build(gameData)!)
             .WithCreature(goblinRecipe.Build(gameData)!)
             .Build(gameData);
+        
+        //StockCreatures.JobuTupaki's numbers
+        var jobuTupakiReference = CreatureBuilder
+            .FromName("JobuTupaki")
+            .WithHealthPoints(HealthPoints.Create(100, Dice.D10 with { Count = 2, Modifier = 5 }))
+            .WithAbilities(AbilityScore.Create(16, 18, 16, 18, 17, 18)!)
+            .WithExperienceReward(10000)
+            .Build(gameData);
+        
+        var jasonLaboratory = AreaBuilder
+            .FromName("JasonLaboratory")
+            .WithDescription("A very mysterious laboratory with a very mysterious person. Noone knows which Jason it is")
+            .WithItem(ItemBuilder.FromItem(StockItems.Banana).Build(gameData)!)
+            .WithItem(ItemBuilder.FromItem(StockItems.TripleTSahur).Build(gameData)!)
+            .WithItem(ItemBuilder.FromItem(StockItems.AcidicHandSanitizer).Build(gameData)!)
+            .WithCreature(jobuTupakiReference!)
+            .Build(gameData);
+
 
         // ---- The cave, from Chapter 8:  two more goblins and a wolf. ----
 
@@ -69,6 +87,7 @@ public static class WorldBuilder
             .WithCreature(goblinRecipe.Build(gameData)!)
             .WithCreature(goblinRecipe.Build(gameData)!)
             .WithCreature(wolfReference!)
+            .WithCreature(jobuTupakiReference!)
             .WithNeighbor(forest!)
             .Build(gameData);
 
@@ -83,24 +102,8 @@ public static class WorldBuilder
             .WithItem(ItemBuilder.FromItem(StockItems.Locket).Build(gameData)!)
             .WithItem(ItemBuilder.FromItem(StockItems.HealthPotion).Build(gameData)!)
             .WithItem(ItemBuilder.FromItem(StockItems.Chest).Build(gameData)!)
-            .WithNeighbor(forest!)
-            .Build(gameData);
-        
-        //StockCreatures.JobuTupaki's numbers
-        var jobuTupakiReference = CreatureBuilder
-            .FromName("JobuTupaki")
-            .WithHealthPoints(HealthPoints.Create(100, Dice.D10 with { Count = 2, Modifier = 5 }))
-            .WithAbilities(AbilityScore.Create(16, 18, 16, 18, 17, 18)!)
-            .WithExperienceReward(10000)
-            .Build(gameData);
-        
-        var jasonLaboratory = AreaBuilder
-            .FromName("JasonLaboratory")
-            .WithDescription("A very mysterious laboratory with a very mysterious person. Noone knows which Jason it is")
             .WithItem(ItemBuilder.FromItem(StockItems.Banana).Build(gameData)!)
-            .WithItem(ItemBuilder.FromItem(StockItems.TripleTSahur).Build(gameData)!)
-            .WithItem(ItemBuilder.FromItem(StockItems.AcidicHandSanitizer).Build(gameData)!)
-            .WithCreature(jobuTupakiReference!)
+            .WithNeighbor(forest!)
             .Build(gameData);
         
       //  string json = JsonSerializer.Serialize(clearing!);
