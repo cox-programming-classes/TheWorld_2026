@@ -101,7 +101,7 @@ public static class WorldBuilder
             .WithCreature(goblinRecipe.Build(gameData)!)
             .WithCreature(goblinRecipe.Build(gameData)!)
             .WithCreature(wolfReference!)
-            .WithCreature(tHollandReference!)
+            .WithItem(ItemBuilder.FromItem(StockItems.Banana).Build(gameData)!)
             .WithNeighbor(forest!)
             .Build(gameData);
 
@@ -116,7 +116,7 @@ public static class WorldBuilder
             .WithItem(ItemBuilder.FromItem(StockItems.Locket).Build(gameData)!)
             .WithItem(ItemBuilder.FromItem(StockItems.HealthPotion).Build(gameData)!)
             .WithItem(ItemBuilder.FromItem(StockItems.Chest).Build(gameData)!)
-            .WithItem(ItemBuilder.FromItem(StockItems.Banana).Build(gameData)!)
+            .WithCreature(tHollandReference!)
             .WithNeighbor(forest!)
             .Build(gameData);
         
