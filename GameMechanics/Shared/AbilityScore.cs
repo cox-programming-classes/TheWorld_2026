@@ -1,3 +1,5 @@
+using TheWorld.Engine;
+
 namespace TheWorld.GameMechanics;
 
 public record AbilityScore
@@ -54,28 +56,32 @@ public record AbilityScore
     /// Fix each one with a switch that handles both cases.
     /// </summary>
     /// <returns>The scores, or null if any one of them falls outside 3 to 18.</returns>
-    public static AbilityScore? Create(
+    public static Validated<AbilityScore> Create(
         int strength, int dexterity,
         int constitution, int intelligence,
         int wisdom, int charisma)
     {
+        var errors = new List<string>();
         if (strength < 3 || strength > 18)
-            return null;
+            errors.Add($"Strength: {strength} must be between 3 and 18");
 
         if (dexterity < 3 || dexterity > 18)
-            return null;
+            errors.Add($"Dexterity: {dexterity} must be between 3 and 18");
 
         if (constitution < 3 || constitution > 18)
-            return null;
+            errors.Add($"Constitution: {constitution} must be between 3 and 18");
 
         if (intelligence < 3 || intelligence > 18)
-            return null;
+            errors.Add($"Intelligence: {intelligence} must be between 3 and 18");
 
         if (wisdom < 3 || wisdom > 18)
-            return null;
+            errors.Add($"Wisdom: {wisdom} must be between 3 and 18");
 
         if (charisma < 3 || charisma > 18)
-            return null;
+            errors.Add($"Charisma: {charisma} must be between 3 and 18");
+        
+        if(errors.Count != 0)
+            return new ValidationFailure([.. errors]);
         
         return new AbilityScore(
             strength,

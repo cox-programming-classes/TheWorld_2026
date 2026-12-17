@@ -18,6 +18,8 @@ public record Exploration : GameState
     [
         typeof(Look),
         typeof(Go),
+        typeof(Take),
+        //typeof(Use),
         typeof(Quit),
         typeof(UnknownCommand)
     ];
@@ -29,11 +31,8 @@ public record Exploration : GameState
             Error($"You can't do that right now.");
             return this;
         }
-        if (input is Look or Go or Quit or UnknownCommand)
-            return input.Execute(gameData, this);
-
-
-        return this;
+        
+        return input.Execute(gameData, this);
     }
 }
 

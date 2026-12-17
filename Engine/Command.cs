@@ -1,5 +1,9 @@
+using System.Diagnostics;
+using System.Linq.Expressions;
+
 namespace TheWorld.Engine;
 using TheWorld.GameMechanics;
+using TheWorld.GameMechanics.Items;
 using static TheWorld.Display.ConsoleExtensions;
 
 /// <summary>
@@ -25,6 +29,18 @@ public abstract record Command(string CommandWord, IReadOnlyList<string> Paramet
     // show its own answer?
     // abstract: you can't make a plain Command, only a real kind like Go, Look, etc.
     public abstract GameState Execute(GameData gameData, GameState gameState);
+    
+    protected GameState ReturnError(GameState gameState, ErrorResult error)
+    {
+        Error(error.ErrorMessage);
+        return gameState;
+    }
+
+    protected GameState ReturnWarning(GameState gameState, ValidationFailure failure)
+    {
+        Warn(string.Join("\n", failure.ErrorMessages));
+        return gameState;
+    }
 
 }
 
@@ -37,40 +53,158 @@ public record Go(string CommandWord, IReadOnlyList<string> Parameters) : Command
 
     public override GameState Execute(GameData gameData, GameState gameState)
     {
+        
+
+        var areaResult = gameData.Get(gameData.CurrentArea);
+       
+        return areaResult switch
+        {
+            ErrorResult error => ReturnError(gameState, error),
+            ValidationFailure failure => ReturnWarning(gameState, failure),
+            Area area => GoFrom(gameState, area, gameData)
+        };
+    }
+
+    /// <summary>
+    /// TODO: this is generalizable o.o
+    /// </summary>
+    /// <param name="gameState"></param>
+    /// <param name="area"></param>
+    /// <param name="gameData"></param>
+    /// <returns></returns>
+    private GameState GoFrom(GameState gameState, Area area, GameData gameData)
+    {
         if (Parameters.Count == 0)
         {
             Warn("Go where?");
             return gameState;
         }
-
-        var area = gameData.Get(gameData.CurrentArea);
-        if (area is null)
+        
+        var targetName = Parameters[0];
+        var areaLabel = area.Neighbors.FirstOrDefault(l => l.Label.Equals(targetName, StringComparison.OrdinalIgnoreCase));
+        if (areaLabel is null)
         {
-            Warn("You are nowhere at all.  (CurrentArea was never set.)");
+            Warn($"You can't get to {targetName} from here.");
             return gameState;
         }
-
-        var neighbor = area.Neighbors.FirstOrDefault(n => n.Label.Equals(Destination, StringComparison.OrdinalIgnoreCase));
-
-        if (neighbor is null || !gameData.TrySetCurrentArea(neighbor))
+        
+        var areaResult = gameData.Get(areaLabel);
+        return areaResult switch
         {
-            Warn($"You can't get to {Destination} from here.");
+            ErrorResult error => ReturnError(gameState, error),
+            ValidationFailure failure => ReturnWarning(gameState, failure),
+            Area destination => GoTo(gameState, destination, gameData)
+        };
+    }
+
+    /// <summary>
+    /// Success handler for the Go Command
+    /// </summary>
+    /// <param name="gameState"></param>
+    /// <param name="destination"></param>
+    /// <param name="gameData"></param>
+    /// <returns></returns>
+    private GameState GoTo(GameState gameState, Area destination, GameData gameData)
+    {
+        gameData.TrySetCurrentArea(new AreaReferenceLabel { Id = destination.Id, Label = destination.Name });
+        Info(destination.LookAround());
+        return gameState;
+    }
+}
+
+
+
+/// <summary>
+/// "take lantern" picks up one item in the area you're in.
+///
+/// TODO:  Starter code, written the old way.  It asks its questions with `is null`, from before Get handed
+/// back a Result, so it doesn't build.  Give it the shape Commands.Look has:  a switch expression opens each
+/// Result, and a second method does the work with a real Area.
+/// TODO:  It only says that you took the item.  There's nowhere to put one yet, so the item stays where it is.
+/// </summary>
+public record Take(string CommandWord, IReadOnlyList<string> Parameters) : Command(CommandWord, Parameters)
+{
+    // Item names can have spaces in them, like "health potion", so every parameter is part of the name.
+    public string ItemName => string.Join(' ', Parameters);
+
+    public override GameState Execute(GameData gameData, GameState gameState)
+    {
+
+        var areaResult = gameData.Get(gameData.CurrentArea);
+
+        return areaResult switch
+        {
+            ErrorResult error => ReturnError(gameState, error),
+            ValidationFailure failure => ReturnWarning(gameState, failure),
+            Area area => TakeFrom(gameState, area, gameData)
+        };
+    }
+
+    private GameState TakeFrom(GameState gameState, Area area, GameData gameData)
+    {
+        if (Parameters.Count == 0)
+        {
+            Warn("Take what?");
             return gameState;
         }
+        var targetName = Parameters[0];
+        var itemLabel = area.Items.FirstOrDefault(l => l.Label.Equals(targetName, StringComparison.OrdinalIgnoreCase));
+        if (itemLabel is null)
+        {
+            Warn($"You don't see any {targetName}.");
+            return gameState;
+        }
+        
+        var itemResult = gameData.Get(itemLabel);
+        
+        return itemResult switch
+        {
+            ErrorResult error => ReturnError(gameState, error),
+            ValidationFailure failure => ReturnWarning(gameState, failure),
+            Item item => PickUp(gameState, area, item, gameData)
+        };
+    }
 
-        Info(gameData.Get(neighbor)!.LookAround());
+    private GameState PickUp(GameState gameState, Area area, Item item, GameData gameData)
+    {
+        if (item is not ICarryable pickMeUp)
+        {
+            Warn($"You can't pick up {item.Name}.");
+            return gameState;
+        }
+        
+        // TODO:  PICK IT UP!!!
+        // remove the item from Current Area,
+        // Add the item to player's inventory
+        // Say you done it~
+        Info("Somebody gotta write this code!!!");
         return gameState;
     }
 }
 
 /// <summary>
-/// "look" describes the area you're in.
-/// "look lantern" will examine one item in it, once somebody writes that part.
+/// "use lantern" does something with one item in the area you're in.
+///
+/// TODO:  Starter code, written the old way.  It asks its questions with `is null`, from before Get handed
+/// back a Result, so it doesn't build.  Give it the shape Commands.Look has:  a switch expression opens each
+/// Result, and a second method does the work with a real Area.
+/// TODO:  It only says that you used the item.  It never calls the item's own Use.
 /// </summary>
-public record Look(string CommandWord, IReadOnlyList<string> Parameters) : Command(CommandWord, Parameters)
+///
+/*
+public record Use(string CommandWord, IReadOnlyList<string> Parameters) : Command(CommandWord, Parameters)
 {
+    // Item names can have spaces in them, like "health potion", so every parameter is part of the name.
+    public string ItemName => string.Join(' ', Parameters);
+
     public override GameState Execute(GameData gameData, GameState gameState)
     {
+        if (Parameters.Count == 0)
+        {
+            Warn("Use what?");
+            return gameState;
+        }
+
         var area = gameData.Get(gameData.CurrentArea);
         if (area is null)
         {
@@ -78,21 +212,26 @@ public record Look(string CommandWord, IReadOnlyList<string> Parameters) : Comma
             return gameState;
         }
 
-        if (Parameters.Count == 0)
+        var label = area.Items.FirstOrDefault(l => l.Label.Equals(ItemName, StringComparison.OrdinalIgnoreCase));
+
+        var item = gameData.Get(label);
+        if (item is null)
         {
-            Info(area.LookAround());
+            Warn($"You don't see any {ItemName} here.");
             return gameState;
         }
 
-        // TODO:  Look at (Lesson 9, Meeting 2, in class):  "look lantern" should examine the lantern.
-        // Item names can have spaces in them, like "health potion", so every parameter is part of the name.
-        // Find the item in the area's Items by its label, and hand back its Examine().
-        // What should it say when the player asks for something that isn't here?
-        Warn("You can't look at things yet.");
+        if (item is not IUsable)
+        {
+            Warn($"You can't use the {item.Name}.");
+            return gameState;
+        }
+
+        Info($"You use the {item.Name}.");
         return gameState;
     }
 }
-
+*/
 public record Quit(string CommandWord, IReadOnlyList<string> Parameters) : Command(CommandWord, Parameters)
 {
     public override GameState Execute(GameData gameData, GameState gameState)

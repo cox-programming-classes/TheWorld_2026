@@ -88,6 +88,7 @@ public record AreaBuilder
 
     /// <summary>
     /// Builds the area and adds it to the game data.
+    /// TODO:  Change to Result Type.
     /// </summary>
     /// <param name="gameData"></param>
     /// <returns>A label for the new area, or null if it couldn't be added.</returns>
@@ -102,6 +103,7 @@ public record AreaBuilder
 
     /// <summary>
     /// Puts the changed area back into the game data, in place of the one Edit started from.
+    /// TODO: Change to Result Type.
     /// </summary>
     /// <returns>A label for the changed area, or null if there was nothing to update.</returns>
     public AreaReferenceLabel? Update(GameData gameData)
