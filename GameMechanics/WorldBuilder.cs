@@ -87,7 +87,7 @@ public static class WorldBuilder
             .Build(gameData);
         
         //StockCreatures.JobuTupaki's numbers
-        var jobuTupaki = CreatureBuilder
+        var jobuTupakiReference = CreatureBuilder
             .FromName("JobuTupaki")
             .WithHealthPoints(HealthPoints.Create(100, Dice.D10 with { Count = 2, Modifier = 5 }))
             .WithAbilities(AbilityScore.Create(16, 18, 16, 18, 17, 18)!)
@@ -100,7 +100,7 @@ public static class WorldBuilder
             .WithItem(ItemBuilder.FromItem(StockItems.Banana).Build(gameData)!)
             .WithItem(ItemBuilder.FromItem(StockItems.TripleTSahur).Build(gameData)!)
             .WithItem(ItemBuilder.FromItem(StockItems.AcidicHandSanitizer).Build(gameData)!)
-            .WithCreature(jobuTupaki!)
+            .WithCreature(jobuTupakiReference!)
             .Build(gameData);
         
       //  string json = JsonSerializer.Serialize(clearing!);

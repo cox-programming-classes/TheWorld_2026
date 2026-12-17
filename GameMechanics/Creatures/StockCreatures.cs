@@ -52,7 +52,7 @@ public static class StockCreatures
             .WithExperienceReward(450)
             .Build();
 
-    public static Creature Tholland =>
+    public static Validated<Creature> Tholland =>
         CreatureBuilder.FromName("Tholland")
             .WithHealthPoints(HealthPoints.Create(20, Dice.D6 with { Count = 5, Modifier = -7 }))
             .WithAbilities(AbilityScore.Create(7, 18, 15, 2, 3, 18)!)
@@ -60,7 +60,7 @@ public static class StockCreatures
             .Build();
 
     
-    public static Creature JobuTupaki =>
+    public static Validated<Creature> JobuTupaki =>
         CreatureBuilder.FromName("JobuTupaki")
             .WithHealthPoints(HealthPoints.Create(100, Dice.D10 with { Count = 2, Modifier = 5 }))
             .WithAbilities(AbilityScore.Create(16, 18, 16, 18, 17, 18)!)
