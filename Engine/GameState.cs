@@ -19,7 +19,7 @@ public record Exploration : GameState
         typeof(Look),
         typeof(Go),
         typeof(Take),
-        typeof(Use),
+        //typeof(Use),
         typeof(Quit),
         typeof(UnknownCommand)
     ];
@@ -32,11 +32,7 @@ public record Exploration : GameState
             return this;
         }
         
-        if (input is Look or Go or Take or Use or Quit or UnknownCommand)
-            return input.Execute(gameData, this);
-
-
-        return this;
+        return input.Execute(gameData, this);
     }
 }
 
