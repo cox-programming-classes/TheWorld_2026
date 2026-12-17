@@ -1,3 +1,5 @@
+using TheWorld.Engine;
+
 namespace TheWorld.GameMechanics;
 
 /// <summary>
@@ -123,9 +125,22 @@ public record GameData
 
     // Get gets Overloaded too, now that every kind of label is its own Type.  (In Lesson 7 every key was a string, so it couldn't be.)
     // A null label finds nothing, so gameData.Get(tree)?.Examine() works even when tree might be null.
-    public Area? Get(AreaReferenceLabel? label) => label is null ? null : Areas.GetValueOrDefault(label.Id);
-    public Item? Get(ItemReferenceLabel? label) => label is null ? null : Items.GetValueOrDefault(label.Id);
-    public Creature? Get(CreatureReferenceLabel? label) => label is null ? null : Creatures.GetValueOrDefault(label.Id);
+    public Result<Area> Get(AreaReferenceLabel? label) =>
+        Find(Areas, label);
+
+    public Result<Item> Get(ItemReferenceLabel? label) =>
+        Find(Items, label);
+
+    public Result<Creature> Get(CreatureReferenceLabel? label) =>
+        Find(Creatures, label);
+    
+    private Result<T> Find<T>(Dictionary<Guid, T> map, ReferenceLabel<T>? label) where T: notnull  => 
+        label switch
+        {
+            null => new ErrorResult("Label Cannot Be `null`"),
+            var l when map.ContainsKey(l.Id) => map[l.Id], // SUCCESS!!
+            _ => new ValidationFailure($"No {typeof(T).Name} Found with label {label}")
+        };
 }
 
 /// <summary>

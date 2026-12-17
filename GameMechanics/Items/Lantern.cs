@@ -14,10 +14,10 @@ public record Lantern : Item, ICarryable, IUsable
 
     public int Weight { get; init; } = 7;
 
-    public void Use(GameData gameData)
+    public string Use(GameData gameData)
     {
         IsLit = !IsLit;
-        Console.WriteLine($"You have turned the lantern {(IsLit ? "on" : "off")}");
+        return $"You have turned the lantern {(IsLit ? "on" : "off")}";
     }
 }
 

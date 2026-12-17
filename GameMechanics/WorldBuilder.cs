@@ -1,4 +1,6 @@
 using System.Text.Json;
+using TheWorld.Engine;
+using TheWorld.GameMechanics.Creatures;
 using TheWorld.GameMechanics.StockEntities;
 
 namespace TheWorld.GameMechanics;
@@ -19,7 +21,7 @@ namespace TheWorld.GameMechanics;
 /// </summary>
 public static class WorldBuilder
 {
-    public static GameData BuildWorld()
+    public static Result<GameData> BuildWorld()
     {
         GameData gameData = new();
 
@@ -31,7 +33,7 @@ public static class WorldBuilder
             .Build(gameData);
 
         var tree2 = ItemBuilder
-            .FromItem(gameData.Get(tree)!)
+            .FromName("Tree")
             .WithDescription("Another big tree.")
             .Build(gameData);
 
@@ -39,7 +41,7 @@ public static class WorldBuilder
         var goblinRecipe = CreatureBuilder
             .FromName("Goblin")
             .WithHealthPoints(HealthPoints.Create(7, Dice.D6 with { Count = 2 }))
-            .WithAbilities(AbilityScore.Create(8, 14, 10, 10, 8, 8)!)
+            .WithAbilities(AbilityScore.Create(8, 14, 10, 10, 8, 8))
             .WithExperienceReward(50);
 
         var forest = AreaBuilder
@@ -54,10 +56,10 @@ public static class WorldBuilder
         // ---- The cave, from Chapter 8:  two more goblins and a wolf. ----
 
         // StockCreatures.Wolf's numbers.
-        var wolf = CreatureBuilder
+        var wolfReference = CreatureBuilder
             .FromName("Wolf")
             .WithHealthPoints(HealthPoints.Create(11, Dice.D8 with { Count = 2, Modifier = 2 }))
-            .WithAbilities(AbilityScore.Create(12, 15, 12, 3, 12, 6)!)
+            .WithAbilities(AbilityScore.Create(12, 15, 12, 3, 12, 6))
             .WithExperienceReward(50)
             .Build(gameData);
         
@@ -66,7 +68,7 @@ public static class WorldBuilder
             .WithDescription("Damp, and it smells like goblin.")
             .WithCreature(goblinRecipe.Build(gameData)!)
             .WithCreature(goblinRecipe.Build(gameData)!)
-            .WithCreature(wolf!)
+            .WithCreature(wolfReference!)
             .WithNeighbor(forest!)
             .Build(gameData);
 
@@ -116,11 +118,20 @@ public static class WorldBuilder
 
         // ---- Ways out.  The forest was built first, so it learns about the others by Update. ----
 
-        AreaBuilder.Edit(gameData.Get(forest)!)
-            .WithNeighbor(cave!)
-            .WithNeighbor(clearing!)
-            .Update(gameData);
+        var areaResult = gameData.Get(forest);
 
+        if (areaResult is ErrorResult error)
+            return error;
+        if(areaResult is ValidationFailure validationFailure)
+            return validationFailure;
+
+        if (areaResult is Area forestReally)
+        {
+            AreaBuilder.Edit(forestReally)
+                .WithNeighbor(cave!)
+                .WithNeighbor(clearing!)
+                .Update(gameData);
+        }
         // ---- Where the player starts. ----
 
         gameData.TrySetCurrentArea(clearing!);

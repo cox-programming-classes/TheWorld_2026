@@ -7,6 +7,8 @@ global using DiceRollStrategy = System.Func<System.Random, TheWorld.GameMechanic
 global using AreaReferenceLabel = TheWorld.GameMechanics.ReferenceLabel<TheWorld.GameMechanics.Area>;
 global using ItemReferenceLabel = TheWorld.GameMechanics.ReferenceLabel<TheWorld.GameMechanics.Item>;
 global using CreatureReferenceLabel = TheWorld.GameMechanics.ReferenceLabel<TheWorld.GameMechanics.Creature>;
+using System.Text.RegularExpressions;
+using TheWorld.Engine;
 
 namespace TheWorld;
 
@@ -43,4 +45,19 @@ public static class Helpers
             var s when string.IsNullOrWhiteSpace(s) => fallback,
             _ => input.Trim()
         };
+    
+    /// <summary>
+    /// Either get back a valid string or tell me WHY it was invalid.
+    /// </summary>
+    /// <param name="input"></param>
+    /// <returns></returns>
+    public static Validated<string> ValidateString(string? input) => 
+        input switch
+        {
+            null => new ValidationFailure("input cannot be null"),
+            var s when string.IsNullOrWhiteSpace(s) => new ValidationFailure("input cannot be empty"),
+            //var s when !(new Regex("[a-zA-Z]+")).IsMatch(s) => new ValidationFailure("input must be Alphabet Characters only"),
+            _ => input.Trim()
+        };
+    
 }

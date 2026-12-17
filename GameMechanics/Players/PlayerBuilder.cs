@@ -1,6 +1,7 @@
-using TheWorld.Rules;
+using TheWorld.Engine;
+using static TheWorld.Helpers;
 using static TheWorld.Rules.DiceRollStrategies;
-namespace TheWorld.GameMechanics;
+namespace TheWorld.GameMechanics.Players;
 
 /// <summary>
 /// Builds a <see cref="Player"/> one part at a time.
@@ -19,11 +20,19 @@ public record PlayerBuilder
     // necessarily a GOOD way) to guarantee that Build() always makes a valid
     // Character...
     // TODO:  Find a better way!
-    private string _name = "Frank";
+    private string? _name;
     private PlayerLevel _level = PlayerLevel.Level1;
-    private HealthPoints _healthPoints = HealthPoints.Create(20);
-    private AbilityScore _abilities = AbilityScore.Create(10, 10, 10, 10, 10, 10)!;
+    private HealthPoints? _healthPoints; // HealthPoints.Create(20);
+
+    private AbilityScore? _abilities; 
+        /*= AbilityScore.Create(10, 10, 10, 10, 10, 10) switch
+    {
+        AbilityScore a => a,
+        ValidationFailure f => throw new InvalidOperationException()
+    };*/
     private Money _wallet = Money.Default;
+
+    private List<string> _validationErrors = [];
 
     /// <summary>
     /// Does Nothing, except force every caller to start from one of the From... Factory Methods.
@@ -34,7 +43,23 @@ public record PlayerBuilder
     /// Start with a FROM method.  The first natural place to start is the player's name.
     /// </summary>
     /// <param name="name">Checked by Helpers.ValidateString, in GlobalIncludes.cs.</param>
-    public static PlayerBuilder FromName(string name) => new() { _name = Helpers.ValidateString(name, "Frank") };
+    public static PlayerBuilder FromName(string name)
+    {
+        var pb = new PlayerBuilder();
+        var validatedName = ValidateString(name);
+
+        if (validatedName is string n)
+        {
+            pb._name = n;
+        }
+
+        if (validatedName is ValidationFailure failure)
+        {
+            pb._validationErrors.AddRange(failure.ErrorMessages);
+        }
+        
+        return pb;
+    }
 
     //------------------------------------------------------------------------------------
     // With methods are how we "Build" the Player from its constituent parts.
@@ -44,8 +69,21 @@ public record PlayerBuilder
     //------------------------------------------------------------------------------------
     
     public PlayerBuilder WithLevel(PlayerLevel level) => this with { _level = level };
-    public PlayerBuilder WithHealthPoints(HealthPoints hp) => this with { _healthPoints = hp };
-    public PlayerBuilder WithAbilities(AbilityScore abilities) => this with { _abilities = abilities };
+
+    public PlayerBuilder WithHealthPoints(Validated<HealthPoints> hp) =>
+        hp switch
+        {
+            HealthPoints healthPoints => this with { _healthPoints = healthPoints },
+            ValidationFailure failure => this with { _validationErrors = [.. _validationErrors, .. failure.ErrorMessages ]}
+        };
+    public PlayerBuilder WithAbilities(Validated<AbilityScore> abilities) => 
+        abilities switch
+        {
+            AbilityScore abilityScore => this with { _abilities = abilityScore },
+            ValidationFailure failure => this with { _validationErrors = [.. _validationErrors, .. failure.ErrorMessages ]}
+        };
+    
+    
     public PlayerBuilder WithWallet(Money wallet) => this with { _wallet = wallet };
     
     /// <summary>
@@ -99,8 +137,15 @@ public record PlayerBuilder
     /// the messages.  What does that code look like?  Where should it live?
     /// Then fix Program.cs.  What should the game do when the character sheet is invalid?
     /// </summary>
-    public Player Build() =>
-        Player.Create(_name, _level, _healthPoints, _abilities, _wallet);
+    public Validated<Player> Build() =>
+        this switch
+        {
+            { _name: null } => new ValidationFailure("Start from FromName ()"),
+            { _healthPoints: null } => new ValidationFailure("Call WithHealthPoints()"),
+            { _abilities: null } => new ValidationFailure("Call WithAbilities()"),
+            { _validationErrors.Count: > 0 } => new ValidationFailure(_validationErrors),
+            _ => Player.Create(_name, _level, _healthPoints, _abilities, _wallet)
+        };
     
     #region Future Projects!
     /// <summary>

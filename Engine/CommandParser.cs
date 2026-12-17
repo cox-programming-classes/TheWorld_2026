@@ -21,10 +21,13 @@ public static class CommandParser
         var word = words[0].ToLowerInvariant();
         var parameters = words[1..];
 
+        // TODO:  Filthy Filthy STRINGS we can do better...
         return word switch
         {
             "look" => new Look(word, parameters),
             "go"   => new Go(word, parameters),
+            "take" => new Take(word, parameters),
+            //  TODO:  Uncomment when Use is back "use"  => new Use(word, parameters),
             "quit" => new Quit(word, parameters),
             _      => new UnknownCommand(word, parameters),
         };
