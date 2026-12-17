@@ -105,6 +105,21 @@ public static class WorldBuilder
             .WithItem(ItemBuilder.FromItem(StockItems.Banana).Build(gameData)!)
             .WithNeighbor(forest!)
             .Build(gameData);
+
+        var ThollandReference = CreatureBuilder
+            .FromName("Tholland")
+            .WithHealthPoints(HealthPoints.Create(20, Dice.D6 with { Count = 5, Modifier = -7 }))
+            .WithAbilities(AbilityScore.Create(7, 18, 15, 2, 3, 18)!)
+            .WithExperienceReward(120)
+            .Build(gameData);
+
+        var beach = AreaBuilder
+            .FromName("Beach")
+            .WithDescription("A sunny and breezy beach. Take a break here from the prisons of Winsor.")
+            .WithItem(ItemBuilder.FromItem(StockItems.Banana).Build(gameData)!)
+            .WithItem(ItemBuilder.FromItem(StockItems.TripleTSahur).Build(gameData)!)
+            .WithCreature(ThollandReference!)
+            .Build(gameData);
         
       //  string json = JsonSerializer.Serialize(clearing!);
        // Console.WriteLine(json);
