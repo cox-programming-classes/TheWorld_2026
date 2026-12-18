@@ -9,6 +9,8 @@ namespace TheWorld.Engine;
 public abstract record GameState
 {
     public virtual IReadOnlyList<Type> ValidCommands => [];
+    
+    // TODO:  Overpromising again~~~~~~  This gotta be a result type, but this is lower priority.
     public abstract GameState Next(Command input, GameData gameData, Player player, Random rng);
 }
 
@@ -46,6 +48,8 @@ public record Combat (CreatureReferenceLabel Enemy, int EnemyHealth) : GameState
     ];
     public override GameState Next(Command input, GameData gameData, Player player, Random rng)
     {
+        var validCommandsString = string.Join('\n', ValidCommands.Select(cmd => cmd.Name).Except(["UnknownCommand"]));
+        
         // TODO: Combat Commands!
         return this;
     }

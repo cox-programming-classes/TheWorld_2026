@@ -28,8 +28,15 @@ public abstract record Command(string CommandWord, IReadOnlyList<string> Paramet
     // Which failures are ValidationFailures, and which are ErrorResults?  And does a command that worked still
     // show its own answer?
     // abstract: you can't make a plain Command, only a real kind like Go, Look, etc.
+    // TODO: Result Type~~~~~~~
     public abstract GameState Execute(GameData gameData, GameState gameState);
     
+    /// <summary>
+    /// TODO: Once the Execute Method is fixed to return Result types, these helper methods become Obsolete!
+    /// </summary>
+    /// <param name="gameState"></param>
+    /// <param name="error"></param>
+    /// <returns></returns>
     protected GameState ReturnError(GameState gameState, ErrorResult error)
     {
         Error(error.ErrorMessage);
@@ -53,10 +60,10 @@ public record Go(string CommandWord, IReadOnlyList<string> Parameters) : Command
 
     public override GameState Execute(GameData gameData, GameState gameState)
     {
-        
-
+        gameState.ValidCommands.Select(cmd => cmd.Name).Except(["UnknownCommand"]);
         var areaResult = gameData.Get(gameData.CurrentArea);
        
+        // TODO: Once this method returns a Result Type instead of overpromising, you don't need to call methods here.
         return areaResult switch
         {
             ErrorResult error => ReturnError(gameState, error),

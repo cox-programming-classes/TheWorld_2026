@@ -79,14 +79,18 @@ public record CreatureBuilder
     /// <summary>
     /// Builds the creature and adds it to the game data, just like AreaBuilder and ItemBuilder do.
     /// Every call builds a brand-new Creature, so the same builder can make as many goblins as you want.
+    /// TODO:  Return a Result Type, not NULL
     /// </summary>
     /// <returns>A label for the new creature, or null if it couldn't be added.</returns>
     /// <returns>A label for the new creature, or null if it couldn't be built or added.</returns>
     public CreatureReferenceLabel? Build(GameData gameData)
     {
+        // TODO:  We haven't handled the Validation Failure branch:
+        // Turn this entire method into a Switch Expression~
         if (Build() is Creature creature && gameData.TryAdd(creature))
             return new() { Id = creature.Id, Label = creature.Name };
 
+        // TODO:  This creature needs to be stored into the Game Data!!!
         return null;
     }
 }
